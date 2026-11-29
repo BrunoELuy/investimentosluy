@@ -6,6 +6,8 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+    --system-bar-color: #EAB308;
     --background: 45 30% 97%;
     --foreground: 40 50% 10%;
 
@@ -71,6 +73,8 @@
   }
 
   .dark {
+    color-scheme: dark;
+    --system-bar-color: hsl(var(--background));
     --background: 40 30% 6%;
     --foreground: 45 20% 95%;
 
