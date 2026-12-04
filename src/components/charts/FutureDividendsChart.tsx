@@ -264,6 +264,7 @@ export function FutureDividendsChart() {
           </ResponsiveContainer>
         </div>
 
+        {/* Feature 7 — eventos individuais com data de pagamento */}
         {yearDividends.length > 0 && (
           <div className="border rounded-lg overflow-x-auto">
             <table className="w-full text-xs sm:text-sm">
