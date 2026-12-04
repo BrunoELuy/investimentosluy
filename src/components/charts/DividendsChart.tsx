@@ -9,10 +9,22 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
-import { Coins, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Coins, Filter, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useDividendPayments } from '@/hooks/useB3';
+import { Input } from '@/components/ui/input';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useDividendPayments, useClearDividendPayments } from '@/hooks/useB3';
 import { formatCurrency } from '@/utils/investmentCalculations';
 import type { DividendPayment } from '@/types/b3';
 
@@ -81,6 +93,9 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export function DividendsChart() {
   const { data: dividends = [], isLoading } = useDividendPayments();
+  const clearDividends = useClearDividendPayments();
+  const [resetOpen, setResetOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
 
   const today = new Date();
   const [selectedYear, setSelectedYear] = useState<number>(today.getFullYear());
@@ -215,6 +230,60 @@ export function DividendsChart() {
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
+            {dividends.length > 0 && (
+              <AlertDialog
+                open={resetOpen}
+                onOpenChange={(open) => {
+                  setResetOpen(open);
+                  if (!open) setConfirmText('');
+                }}
+              >
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="ml-2 gap-1.5 text-destructive border-destructive/40 hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Zerar
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Zerar proventos recebidos?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação apagará permanentemente todos os seus proventos recebidos
+                      (importados da B3 e reconciliados automaticamente). Para confirmar,
+                      digite <strong>deletar</strong> abaixo:
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <Input
+                    placeholder="Digite deletar"
+                    value={confirmText}
+                    onChange={(e) => setConfirmText(e.target.value)}
+                    autoFocus
+                  />
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction
+                      disabled={
+                        confirmText.trim().toLowerCase() !== 'deletar' ||
+                        clearDividends.isPending
+                      }
+                      onClick={async (e) => {
+                        e.preventDefault();
+                        await clearDividends.mutateAsync();
+                        setConfirmText('');
+                        setResetOpen(false);
+                      }}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      {clearDividends.isPending ? 'Apagando...' : 'Confirmar exclusão'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </div>
         </div>
       </CardHeader>

@@ -14,6 +14,8 @@ import type { Investment, InvestmentType, RateType } from '@/types/investment';
 import {
   getLocalDividends,
   saveLocalDividends,
+  clearLocalDividendsByUser,
+  setDividendsResetAt,
   saveLocalInvestment,
   saveLocalInvestments,
   saveLocalDeposits,
@@ -164,6 +166,56 @@ export function useDividendPayments() {
       return local.sort((a, b) => b.date.localeCompare(a.date));
     },
     enabled: !!user,
+  });
+}
+
+/**
+ * Zera todos os proventos recebidos do usuário (Supabase + IndexedDB)
+ * e registra a data de corte para evitar re-importação automática de eventos antigos.
+ */
+export function useClearDividendPayments() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async () => {
+      if (!user) throw new Error('Usuário não autenticado');
+
+      if (isOnline()) {
+        const { error } = await supabase
+          .from('dividend_payments')
+          .delete()
+          .eq('user_id', user.id);
+
+        if (error) throw new Error(error.message);
+      }
+
+      await clearLocalDividendsByUser(user.id);
+
+      const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
+      await setDividendsResetAt(user.id, today);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dividend-payments'] });
+      queryClient.invalidateQueries({ queryKey: ['future-dividends'] });
+      toast({
+        title: 'Proventos zerados',
+        description: 'Todos os proventos recebidos foram removidos.',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Erro ao zerar proventos',
+        description: error.message,
+        variant: 'destructive',
+      });
+    },
   });
 }
 
