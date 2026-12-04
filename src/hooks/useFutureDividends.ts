@@ -8,9 +8,14 @@ import {
   getLocalOrphanFutureDividends,
   saveLocalOrphanFutureDividends,
   deleteLocalOrphanFutureDividends,
+  getReconcileCacheState,
+  setReconcileCacheState,
+  getDividendsResetAt,
+  getFutureDividendsSnapshot,
+  saveFutureDividendsSnapshot,
 } from '@/lib/offlineDb';
 
-const QUERY_VERSION = 'v6-orphan-fallback';
+const QUERY_VERSION = 'v7-daily-cache-snapshot';
 
 // aceita `now` como parâmetro (default = new Date()) para testes
 export function todayInBrazil(now: Date = new Date()): string {
@@ -81,7 +86,7 @@ export function splitDueAndFuture<T extends { paymentDate: string }>(
   const future: T[] = [];
   const due: T[] = [];
   for (const e of events) {
-    if (e.paymentDate < today) due.push(e);
+    if (e.paymentDate <= today) due.push(e);
     else future.push(e);
   }
   return { future, due };
@@ -303,8 +308,27 @@ export function useFutureDividends() {
     queryFn: async (): Promise<FutureDividend[]> => {
       if (!user) return [];
 
-      const orphans = await getLocalOrphanFutureDividends(user.id);
-      if (tickers.length === 0 && orphans.length === 0) return [];
+      const [orphans, snapshot, resetAt, reconcileCache] = await Promise.all([
+        getLocalOrphanFutureDividends(user.id),
+        getFutureDividendsSnapshot<FutureDividend>(user.id),
+        getDividendsResetAt(user.id),
+        getReconcileCacheState(user.id),
+      ]);
+
+      const today = todayInBrazil();
+      const alreadyReconciledToday =
+        reconcileCache?.date === today &&
+        reconcileCache?.signature === positionsSignature;
+
+      if (tickers.length === 0 && orphans.length === 0 && snapshot.length === 0) {
+        return [];
+      }
+
+      // Se já reconciliou hoje com a mesma carteira, retorna o snapshot futuro sem reprocessar
+      if (alreadyReconciledToday && snapshot.length > 0) {
+        const { future } = splitDueAndFuture(snapshot, today);
+        return future.sort((a, b) => a.paymentDate.localeCompare(b.paymentDate));
+      }
 
       console.group('[useFutureDividends] Buscando futuros proventos');
       console.log('Tickers:', tickers);
@@ -366,20 +390,28 @@ export function useFutureDividends() {
       const orphanFutureDividends: FutureDividend[] = orphans.map(
         ({ user_id: _userId, ...rest }) => rest,
       );
-      const merged = mergeFutureDividends(all, orphanFutureDividends);
-
-      const today = todayInBrazil();
-      const { future, due } = splitDueAndFuture(merged, today);
-
-      console.log(
-        `Eventos: ${merged.length} · ${future.length} futuros · ${due.length} vencidos (ref. ${today})`,
+      const snapshotDueCandidates = snapshot.filter((s) => s.paymentDate <= today);
+      const merged = mergeFutureDividends(
+        all,
+        mergeFutureDividends(orphanFutureDividends, snapshotDueCandidates),
       );
 
-      if (due.length > 0) {
+      const { future, due } = splitDueAndFuture(merged, today);
+      const dueToReconcile = resetAt
+        ? due.filter((d) => d.paymentDate > resetAt)
+        : due;
+
+      console.log(
+        `Eventos: ${merged.length} · ${future.length} futuros · ${dueToReconcile.length} vencidos (ref. ${today})`,
+      );
+
+      await saveFutureDividendsSnapshot(user.id, future);
+
+      if (dueToReconcile.length > 0 && !alreadyReconciledToday) {
         try {
-          await reconcileDueDividends(user.id, due);
+          await reconcileDueDividends(user.id, dueToReconcile);
           const orphanIds = new Set(orphans.map((o) => o.id));
-          const reconciledOrphanIds = due
+          const reconciledOrphanIds = dueToReconcile
             .map((d) => d.id)
             .filter((id) => orphanIds.has(id));
           if (reconciledOrphanIds.length > 0) {
@@ -393,6 +425,11 @@ export function useFutureDividends() {
           );
         }
       }
+
+      await setReconcileCacheState(user.id, {
+        date: today,
+        signature: positionsSignature,
+      });
 
       console.groupEnd();
 

@@ -14,6 +14,11 @@ vi.mock('@/lib/offlineDb', () => ({
   getLocalOrphanFutureDividends: vi.fn(async () => []),
   saveLocalOrphanFutureDividends: vi.fn(async () => {}),
   deleteLocalOrphanFutureDividends: vi.fn(async () => {}),
+  getReconcileCacheState: vi.fn(async () => null),
+  setReconcileCacheState: vi.fn(async () => {}),
+  getDividendsResetAt: vi.fn(async () => null),
+  getFutureDividendsSnapshot: vi.fn(async () => []),
+  saveFutureDividendsSnapshot: vi.fn(async () => {}),
 }));
 
 // useAuth/useInvestments não são exercitados nos testes de função pura,
@@ -132,21 +137,19 @@ describe('splitDueAndFuture', () => {
   it('separa corretamente misto', () => {
     const events = [
       { paymentDate: '2026-10-15', id: 'a' }, // due
-      { paymentDate: '2026-11-19', id: 'b' }, // fut (hoje ainda é futuro)
+      { paymentDate: '2026-11-19', id: 'b' }, // due (hoje já entra em recebidos)
       { paymentDate: '2026-12-20', id: 'c' }, // fut
       { paymentDate: '2026-11-18', id: 'd' }, // due
     ];
     const { future, due } = splitDueAndFuture(events, '2026-11-19');
-    expect(due.map((e) => e.id)).toEqual(['a', 'd']);
-    expect(future.map((e) => e.id)).toEqual(['b', 'c']);
+    expect(due.map((e) => e.id)).toEqual(['a', 'b', 'd']);
+    expect(future.map((e) => e.id)).toEqual(['c']);
   });
 
-  it('paymentDate === hoje permanece em FUTUROS (contrato atual)', () => {
-    // Regra: `< today` (estrito). Se mudar para `<=`, este teste quebra
-    // de propósito e força revisão da semântica.
+  it('paymentDate === hoje já vai para RECEBIDOS (<= today)', () => {
     const events = [{ paymentDate: '2026-11-19' }];
-    expect(splitDueAndFuture(events, '2026-11-19').due).toHaveLength(0);
-    expect(splitDueAndFuture(events, '2026-11-19').future).toHaveLength(1);
+    expect(splitDueAndFuture(events, '2026-11-19').due).toHaveLength(1);
+    expect(splitDueAndFuture(events, '2026-11-19').future).toHaveLength(0);
   });
 
   it('não muta o array original', () => {
