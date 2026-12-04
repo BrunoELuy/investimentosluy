@@ -228,6 +228,64 @@ export async function deleteLocalDividend(id: string): Promise<void> {
   await db.delete('dividend_payments', id);
 }
 
+export async function clearLocalDividendsByUser(userId: string): Promise<void> {
+  const db = await getDb();
+  const items = await db.getAllFromIndex('dividend_payments', 'by-user', userId);
+  if (items.length === 0) return;
+  const tx = db.transaction('dividend_payments', 'readwrite');
+  await Promise.all([...items.map((item) => tx.store.delete(item.id)), tx.done]);
+}
+
+// ============ Reconcile Cache, Snapshot & Reset ============
+export interface ReconcileCacheState {
+  date: string;
+  signature: string;
+}
+
+export async function getReconcileCacheState(
+  userId: string,
+): Promise<ReconcileCacheState | null> {
+  const db = await getDb();
+  const meta = await db.get('meta', `reconcileCache_${userId}`);
+  return meta?.value ?? null;
+}
+
+export async function setReconcileCacheState(
+  userId: string,
+  state: ReconcileCacheState,
+): Promise<void> {
+  const db = await getDb();
+  await db.put('meta', { key: `reconcileCache_${userId}`, value: state });
+}
+
+export async function getDividendsResetAt(userId: string): Promise<string | null> {
+  const db = await getDb();
+  const meta = await db.get('meta', `dividendsResetAt_${userId}`);
+  return meta?.value ?? null;
+}
+
+export async function setDividendsResetAt(
+  userId: string,
+  date: string,
+): Promise<void> {
+  const db = await getDb();
+  await db.put('meta', { key: `dividendsResetAt_${userId}`, value: date });
+}
+
+export async function getFutureDividendsSnapshot<T>(userId: string): Promise<T[]> {
+  const db = await getDb();
+  const meta = await db.get('meta', `futureDividendsSnapshot_${userId}`);
+  return Array.isArray(meta?.value) ? meta.value : [];
+}
+
+export async function saveFutureDividendsSnapshot<T>(
+  userId: string,
+  items: T[],
+): Promise<void> {
+  const db = await getDb();
+  await db.put('meta', { key: `futureDividendsSnapshot_${userId}`, value: items });
+}
+
 // ============ Orphan Future Dividends ============
 export async function getLocalOrphanFutureDividends(
   userId: string,
