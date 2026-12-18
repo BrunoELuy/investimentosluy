@@ -6,6 +6,7 @@ import {
   LineChart,
   Rocket,
   Scale,
+  Target,
   TrendingUp,
 } from 'lucide-react';
 import type { TrainingCategory, TrainingModule } from './types';
@@ -416,6 +417,35 @@ export const TRAINING_MODULES: TrainingModule[] = [
         title: 'Resultado da comparação',
         description:
           'A tabela ordena pelo <b>rendimento líquido</b> e mostra o IR de cada opção. Com duas ou mais opções, o troféu marca a vencedora e aparece quanto ela rende a mais.<br><br>Por que o líquido? Porque uma taxa bruta maior pode perder para uma isenta depois do imposto.',
+      },
+    ],
+  },
+  {
+    id: 'objetivos',
+    title: 'Definir objetivos',
+    summary: 'Crie metas (reserva, viagem, aposentadoria) e veja quanto aportar por mês.',
+    category: 'ferramentas',
+    icon: Target,
+    minutes: 2,
+    steps: [
+      {
+        route: '/goals',
+        target: 'goals-header',
+        title: 'Objetivos financeiros',
+        description: 'Transforme "quero juntar dinheiro" em uma meta com valor e prazo. O progresso usa o total investido da carteira.',
+      },
+      {
+        route: '/goals',
+        target: 'goals-new',
+        title: 'Criar um objetivo',
+        description:
+          'Informe o nome, o valor-alvo, a data e o CDI estimado. O sistema calcula o <b>aporte mensal necessário</b> considerando os rendimentos no caminho.',
+      },
+      {
+        route: '/goals',
+        target: 'goals-list',
+        title: 'Acompanhar',
+        description: 'Cada cartão mostra a barra de progresso, quanto falta e quantos meses restam. Toque em um objetivo para ver os detalhes.',
       },
     ],
   },
