@@ -338,11 +338,11 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {/* Stock Info Card */}
       <Card className="border-[hsl(280,70%,50%)]/30 bg-[hsl(280,70%,50%)]/5">
         <CardContent className="pt-6">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-full bg-[hsl(280,70%,50%)]/20">
+          <div className="flex items-start gap-3 sm:items-center">
+            <div className="p-3 rounded-full bg-[hsl(280,70%,50%)]/20 shrink-0">
               <TrendingUp className="h-6 w-6 text-[hsl(280,70%,50%)]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-[hsl(280,70%,50%)]">Renda Variável</p>
               <p className="text-sm text-muted-foreground">
                 Ações são investimentos de renda variável. O valor de mercado pode oscilar diariamente.
