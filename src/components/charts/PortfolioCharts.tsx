@@ -205,7 +205,7 @@ export function PortfolioCharts({ calculations, cdiRate = 14.9, selicRate = 10.5
       {hasActiveInvestments ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Type Distribution Pie */}
-          <Card>
+          <Card data-tour="chart-type">
             <CardHeader>
               <CardTitle>Distribuição por Tipo</CardTitle>
             </CardHeader>
@@ -254,7 +254,7 @@ export function PortfolioCharts({ calculations, cdiRate = 14.9, selicRate = 10.5
           </Card>
 
           {/* Institution Distribution Pie */}
-          <Card>
+          <Card data-tour="chart-institution">
             <CardHeader>
               <CardTitle>Distribuição por Instituição</CardTitle>
             </CardHeader>
@@ -299,7 +299,7 @@ export function PortfolioCharts({ calculations, cdiRate = 14.9, selicRate = 10.5
           </Card>
 
           {/* Performance Bar Chart */}
-          <Card className="lg:col-span-2">
+          <Card data-tour="chart-performance" className="lg:col-span-2">
             <CardHeader>
               <CardTitle>Performance por Investimento (%)</CardTitle>
             </CardHeader>
@@ -375,7 +375,7 @@ export function PortfolioCharts({ calculations, cdiRate = 14.9, selicRate = 10.5
           </Card>
 
           {/* Monthly Evolution Area Chart */}
-          <Card className="lg:col-span-2">
+          <Card data-tour="chart-evolution" className="lg:col-span-2">
             <CardHeader>
               <CardTitle>Evolução da Carteira (Últimos 12 meses)</CardTitle>
             </CardHeader>
