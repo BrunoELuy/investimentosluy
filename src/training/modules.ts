@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Calculator,
   FileSpreadsheet,
   Landmark,
   LineChart,
@@ -323,6 +324,59 @@ export const TRAINING_MODULES: TrainingModule[] = [
         title: 'Proventos a receber',
         description:
           'Proventos já anunciados pelas empresas das suas ações, com a quantidade que você tinha na data-com. É uma boa previsão do que vai cair na conta nos próximos meses.',
+      },
+    ],
+  },
+  {
+    id: 'simulador',
+    title: 'Usar o Simulador',
+    summary: 'Simule quanto um CDB, LCA ou Tesouro vai render até o vencimento, já com IR.',
+    category: 'ferramentas',
+    icon: Calculator,
+    minutes: 3,
+    steps: [
+      {
+        route: '/calculator',
+        target: 'calc-tab-simulator',
+        title: 'Simulador',
+        description: 'O calculador tem duas ferramentas. Vamos começar pelo <b>Simulador</b>, que projeta um investimento.',
+      },
+      {
+        route: '/calculator',
+        target: 'sim-rates',
+        title: 'Taxas atuais',
+        description: 'CDI, Selic e IPCA atualizados automaticamente. As simulações usam esses valores como base.',
+      },
+      {
+        route: '/calculator',
+        target: 'sim-type',
+        title: 'Tipo de investimento',
+        description: 'Escolha CDB, LCA ou Tesouro. A LCA é isenta de IR, então o resultado muda bastante.',
+      },
+      {
+        route: '/calculator',
+        target: 'sim-inputs',
+        title: 'Valor e rentabilidade',
+        description: 'Digite quanto vai investir e a taxa oferecida (ex.: 110% do CDI, ou IPCA + 6%).',
+      },
+      {
+        route: '/calculator',
+        target: 'sim-period',
+        title: 'Período',
+        description: 'Use os atalhos (6 meses, 1, 2, 3 ou 5 anos), escolha um ano-alvo ou informe uma data de vencimento.',
+      },
+      {
+        route: '/calculator',
+        target: 'sim-results',
+        title: 'Resultado',
+        description:
+          '<b>Valor líquido final</b>: o que você recebe no vencimento.<br><b>Rendimento bruto</b> e o <b>IR</b> descontado (com a alíquota conforme o prazo).<br><br>Dica: compare prazos. Passar de 2 anos reduz o IR para 15%.',
+      },
+      {
+        route: '/calculator',
+        target: 'sim-chart',
+        title: 'Gráfico da projeção',
+        description: 'Mostra o crescimento mês a mês. A curva fica mais inclinada com o tempo: são os juros compostos.',
       },
     ],
   },
