@@ -6,6 +6,7 @@ import { AppSidebar } from './AppSidebar';
 import { AppHeader } from './AppHeader';
 import { useAuth } from '@/hooks/useAuth';
 import { TourProvider } from '@/training/TourProvider';
+import { WelcomeTourPrompt } from '@/training/WelcomeTourPrompt';
 
 export function AppLayout() {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ export function AppLayout() {
 
   return (
     <TourProvider userId={user.id}>
+      <WelcomeTourPrompt userId={user.id} />
       <SidebarProvider defaultOpen={true}>
         <AppSidebar />
         {/* min-w-0: sem isso, conteúdo largo (ex.: tabelas) alarga a coluna inteira além da tela no celular */}
