@@ -8,6 +8,7 @@ import {
   Calculator,
   FileSpreadsheet,
   Lightbulb,
+  GraduationCap,
   LogOut,
 } from 'lucide-react';
 import {
@@ -34,6 +35,7 @@ const MENU_ITEMS = [
   { title: 'Calculador', url: '/calculator', icon: Calculator },
   { title: 'Importação B3', url: '/import-b3', icon: FileSpreadsheet },
   { title: 'Sugestões', url: '/suggestions', icon: Lightbulb },
+  { title: 'Treinamentos', url: '/training', icon: GraduationCap },
 ];
 
 export function AppSidebar() {
