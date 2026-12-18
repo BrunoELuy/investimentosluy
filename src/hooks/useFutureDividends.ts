@@ -15,7 +15,7 @@ import {
   saveFutureDividendsSnapshot,
 } from '@/lib/offlineDb';
 
-const QUERY_VERSION = 'v7-daily-cache-snapshot';
+const QUERY_VERSION = 'v8-holdings-at-date-com';
 
 // aceita `now` como parâmetro (default = new Date()) para testes
 export function todayInBrazil(now: Date = new Date()): string {
@@ -55,6 +55,12 @@ interface StockTransactionLite {
   date: string;
 }
 
+/** Uma linha de investimento do tipo ação: quantidade atual e Data da Compra (start_date). */
+export interface StockPosition {
+  quantity: number;
+  startDate: string;
+}
+
 export function mapRelatedTo(raw?: string): { type: FutureDividend['type']; label: string } {
   const v = (raw ?? '').toUpperCase();
   if (v.includes('JCP') || v.includes('JUROS')) return { type: 'JCP', label: 'JCP' };
@@ -79,6 +85,51 @@ export function calculateQuantityAtDate(
   return qty; // pode ser negativo; o caller aplica Math.max(0, ...)
 }
 
+/**
+ * Monta os lotes datados de um ticker para saber quantas ações o usuário tinha em cada data-com.
+ *
+ * - Transações (aportes, importação B3) entram cada uma na sua data.
+ * - A parte da posição que nenhuma transação explica (ex.: ação cadastrada pelo formulário,
+ *   que não gera transação) entra como compra na Data da Compra da linha de investimento.
+ *
+ * Com várias linhas do mesmo ticker, as transações são descontadas das linhas mais recentes
+ * primeiro (um aporte registrado costuma ser a compra mais nova). Se as transações somam vendas
+ * líquidas, as ações vendidas existiam antes: elas voltam como compra na Data da Compra mais antiga.
+ */
+export function buildHoldingLots(
+  positions: StockPosition[],
+  txs: StockTransactionLite[],
+): StockTransactionLite[] {
+  const lots: StockTransactionLite[] = txs.map((tx) => ({
+    operation: tx.operation,
+    quantity: Number(tx.quantity) || 0,
+    date: tx.date.split('T')[0],
+  }));
+
+  const rows = positions
+    .map((p) => ({ quantity: Math.max(0, Number(p.quantity) || 0), date: p.startDate.split('T')[0] }))
+    .filter((p) => p.quantity > 0)
+    .sort((a, b) => b.date.localeCompare(a.date)); // mais recente primeiro
+  if (rows.length === 0) return lots;
+
+  const netTx = lots.reduce((acc, l) => acc + (l.operation === 'BUY' ? l.quantity : -l.quantity), 0);
+
+  let explainedByTx = Math.max(0, netTx);
+  for (const row of rows) {
+    const covered = Math.min(row.quantity, explainedByTx);
+    explainedByTx -= covered;
+    const untracked = row.quantity - covered;
+    if (untracked > 0) lots.push({ operation: 'BUY', quantity: untracked, date: row.date });
+  }
+
+  if (netTx < 0) {
+    const oldest = rows[rows.length - 1];
+    lots.push({ operation: 'BUY', quantity: -netTx, date: oldest.date });
+  }
+
+  return lots;
+}
+
 export function splitDueAndFuture<T extends { paymentDate: string }>(
   events: T[],
   today: string,
@@ -93,17 +144,18 @@ export function splitDueAndFuture<T extends { paymentDate: string }>(
 }
 
 /**
- * Converte eventos brutos da Edge Function `stock-dividends` em `FutureDividend[]`
- * usando o histórico de transações ou a quantidade atual como fallback.
+ * Converte eventos brutos da Edge Function `stock-dividends` em `FutureDividend[]`.
+ * Só entram as ações que o usuário já tinha na data-com (ver `buildHoldingLots`).
  */
 export function buildFutureDividendsForTicker(
   ticker: string,
   dividends: DividendEvent[],
   txs: StockTransactionLite[],
-  currentQty: number,
+  positions: StockPosition[],
 ): FutureDividend[] {
   const normalizedTicker = ticker.toUpperCase();
   const result: FutureDividend[] = [];
+  const lots = buildHoldingLots(positions, txs);
 
   for (const d of dividends) {
     if (!d.paymentDate || d.rate == null) continue;
@@ -113,14 +165,8 @@ export function buildFutureDividendsForTicker(
     const paymentDate = d.paymentDate.split('T')[0];
     const { type, label } = mapRelatedTo(d.relatedTo);
 
-    let qty = calculateQuantityAtDate(txs, dateCom);
-    qty = Math.max(0, qty);
-
-    if (qty <= 0 && txs.length === 0 && currentQty > 0) {
-      qty = currentQty;
-    }
-
-    if (qty <= 0) continue;
+    const qty = Math.max(0, calculateQuantityAtDate(lots, dateCom));
+    if (qty <= 0) continue; // não tinha a ação na data-com: não recebe este provento
 
     result.push({
       id: `${normalizedTicker}-${paymentDate}-${d.rate}-${type}`,
@@ -229,6 +275,8 @@ export async function preserveOrphanDividendsOnStockDelete(params: {
   userId: string;
   ticker: string;
   quantity: number;
+  /** Data da Compra (start_date) da linha de investimento excluída. */
+  startDate: string;
   cachedFutureDividends?: FutureDividend[];
   today?: string;
 }): Promise<void> {
@@ -262,7 +310,7 @@ export async function preserveOrphanDividendsOnStockDelete(params: {
       normalizedTicker,
       dividends,
       txs,
-      params.quantity,
+      [{ quantity: params.quantity, startDate: params.startDate }],
     );
   }
 
@@ -292,8 +340,9 @@ export function useFutureDividends() {
     new Set(stocks.map((i) => i.ticker!.toUpperCase())),
   ).sort();
 
+  // inclui a Data da Compra: mudar a data muda quem tem direito aos proventos
   const positionsSignature = stocks
-    .map((i) => `${i.ticker!.toUpperCase()}:${i.quantity ?? 0}`)
+    .map((i) => `${i.ticker!.toUpperCase()}:${i.quantity ?? 0}:${i.start_date}`)
     .sort()
     .join('|');
 
@@ -373,16 +422,19 @@ export function useFutureDividends() {
           txByTicker.get(key)!.push(tx);
         }
 
-        const currentQtyByTicker = new Map<string, number>();
+        // todas as linhas do mesmo ticker (ex.: duas corretoras) entram na conta
+        const positionsByTicker = new Map<string, StockPosition[]>();
         for (const s of stocks) {
-          currentQtyByTicker.set(s.ticker!.toUpperCase(), s.quantity ?? 0);
+          const key = s.ticker!.toUpperCase();
+          if (!positionsByTicker.has(key)) positionsByTicker.set(key, []);
+          positionsByTicker.get(key)!.push({ quantity: s.quantity ?? 0, startDate: s.start_date });
         }
 
         for (const [ticker, dividends] of Object.entries(dividendsByTicker)) {
           const txs = txByTicker.get(ticker) ?? [];
-          const currentQty = currentQtyByTicker.get(ticker) ?? 0;
+          const positions = positionsByTicker.get(ticker) ?? [];
           all.push(
-            ...buildFutureDividendsForTicker(ticker, dividends, txs, currentQty),
+            ...buildFutureDividendsForTicker(ticker, dividends, txs, positions),
           );
         }
       }

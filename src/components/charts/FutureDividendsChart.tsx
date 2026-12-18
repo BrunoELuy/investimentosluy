@@ -273,7 +273,7 @@ export function FutureDividendsChart() {
                   <th className="p-2.5">Ativo</th>
                   <th className="p-2.5">Pagamento</th>
                   <th className="p-2.5">Tipo</th>
-                  <th className="p-2.5 text-right">R$/ação</th>
+                  <th className="p-2.5 text-right">R$/ação × qtd</th>
                   <th className="p-2.5 text-right font-semibold">Total</th>
                 </tr>
               </thead>
@@ -294,7 +294,16 @@ export function FutureDividendsChart() {
                         </td>
                         <td className="p-2.5 font-mono text-xs whitespace-nowrap">{dateLabel}</td>
                         <td className="p-2.5 text-muted-foreground">{d.typeLabel}</td>
-                        <td className="p-2.5 text-right font-mono text-xs">{formatCurrency(d.valuePerShare)}</td>
+                        <td className="p-2.5 text-right font-mono text-xs">
+                          {formatCurrency(d.valuePerShare)}
+                          {/* quantidade que o usuário tinha na data-com: só ela recebe o provento */}
+                          <span
+                            className="block whitespace-nowrap text-[10px] text-muted-foreground"
+                            title={`Ações na carteira na data-com (${d.dateCom.split('-').reverse().join('/')})`}
+                          >
+                            × {d.quantityOnDateCom.toLocaleString('pt-BR')} ações
+                          </span>
+                        </td>
                         <td className="p-2.5 text-right font-bold font-mono text-emerald-700 dark:text-emerald-400">
                           {formatCurrency(d.totalAmount)}
                         </td>
