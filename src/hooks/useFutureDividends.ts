@@ -15,7 +15,7 @@ import {
   saveFutureDividendsSnapshot,
 } from '@/lib/offlineDb';
 
-const QUERY_VERSION = 'v7-daily-cache-snapshot';
+const QUERY_VERSION = 'v8-holdings-at-date-com';
 
 // aceita `now` como parâmetro (default = new Date()) para testes
 export function todayInBrazil(now: Date = new Date()): string {
