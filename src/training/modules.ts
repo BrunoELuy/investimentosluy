@@ -2,6 +2,7 @@ import {
   BarChart3,
   Calculator,
   FileSpreadsheet,
+  FileText,
   Landmark,
   LineChart,
   Rocket,
@@ -446,6 +447,35 @@ export const TRAINING_MODULES: TrainingModule[] = [
         target: 'goals-list',
         title: 'Acompanhar',
         description: 'Cada cartão mostra a barra de progresso, quanto falta e quantos meses restam. Toque em um objetivo para ver os detalhes.',
+      },
+    ],
+  },
+  {
+    id: 'relatorios',
+    title: 'Exportar relatórios',
+    summary: 'Gere relatórios da carteira, de performance ou de IR em CSV ou PDF.',
+    category: 'analise',
+    icon: FileText,
+    minutes: 1,
+    steps: [
+      {
+        route: '/reports',
+        target: 'report-type',
+        title: 'Tipo de relatório',
+        description:
+          '<b>Carteira</b>: posição de cada investimento.<br><b>Performance</b>: rendimentos bruto e líquido.<br><b>Imposto de Renda</b>: ajuda na declaração anual.',
+      },
+      {
+        route: '/reports',
+        target: 'report-format',
+        title: 'Formato',
+        description: '<b>CSV</b> abre no Excel/Google Planilhas. <b>PDF</b> é ideal para guardar ou enviar ao contador.',
+      },
+      {
+        route: '/reports',
+        target: 'report-export',
+        title: 'Gerar',
+        description: 'Clique para baixar o arquivo. Marque a opção de incluir vencidos se precisar do histórico completo.',
       },
     ],
   },
