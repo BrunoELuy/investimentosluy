@@ -102,3 +102,8 @@
 .driver-popover.it-tour .driver-popover-arrow-side-bottom.driver-popover-arrow {
   border-bottom-color: hsl(var(--popover));
 }
+
+/* Listas suspensas (Select do Radix) abertas durante o tour precisam ficar acima do fundo escurecido. */
+.driver-active [data-radix-popper-content-wrapper] {
+  z-index: 1000000001 !important;
+}

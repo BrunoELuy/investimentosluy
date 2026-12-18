@@ -142,6 +142,8 @@ export function TourProvider({ userId, children }: { userId: string | undefined;
         closeBtnLabel: 'Fechar treinamento',
         popoverClass: 'it-tour',
         overlayClickBehavior: 'none',
+        // listas suspensas/menus (Radix) abrem num portal fora do elemento destacado: precisam continuar clicáveis
+        allowedElements: () => document.querySelectorAll('[data-radix-popper-content-wrapper]'),
         overlayOpacity: 0.55,
         stagePadding: 6,
         stageRadius: 10,
