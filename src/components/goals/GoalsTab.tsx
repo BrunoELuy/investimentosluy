@@ -80,7 +80,7 @@ export function GoalsTab({ totalInvested, currentCdiRate = 10.65 }: GoalsTabProp
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div data-tour="goals-header" className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Objetivos de Investimento</h2>
           <p className="text-sm text-muted-foreground">
@@ -95,7 +95,7 @@ export function GoalsTab({ totalInvested, currentCdiRate = 10.65 }: GoalsTabProp
           if (!open) setEditingGoal(null);
         }}>
           <DialogTrigger asChild>
-            <Button>
+            <Button data-tour="goals-new">
               <Plus className="h-4 w-4 mr-2" />
               Novo Objetivo
             </Button>
@@ -120,7 +120,7 @@ export function GoalsTab({ totalInvested, currentCdiRate = 10.65 }: GoalsTabProp
       </div>
 
       {calculations.length === 0 ? (
-        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+        <div data-tour="goals-list" className="text-center py-12 border-2 border-dashed rounded-lg">
           <Target className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
           <h3 className="text-lg font-medium mb-2">Nenhum objetivo cadastrado</h3>
           <p className="text-muted-foreground mb-4">
@@ -132,7 +132,7 @@ export function GoalsTab({ totalInvested, currentCdiRate = 10.65 }: GoalsTabProp
           </Button>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div data-tour="goals-list" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {calculations.map(calc => (
             <GoalCard
               key={calc.goal.id}
