@@ -25,9 +25,10 @@ export function AppLayout() {
   return (
     <SidebarProvider defaultOpen={true}>
       <AppSidebar />
-      <SidebarInset>
+      {/* min-w-0: sem isso, conteúdo largo (ex.: tabelas) alarga a coluna inteira além da tela no celular */}
+      <SidebarInset className="min-w-0">
         <AppHeader />
-        <main className="flex-1 overflow-x-hidden p-4 sm:p-6">
+        <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6">
           <Outlet />
         </main>
       </SidebarInset>
