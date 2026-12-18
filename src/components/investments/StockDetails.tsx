@@ -211,20 +211,20 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
           <CardContent>
             {quote ? (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-4 [&>div]:min-w-0">
                   <div>
                     <p className="text-xs text-muted-foreground">Preço Atual</p>
-                    <p className="text-2xl font-bold">{formatCurrency(quote.price)}</p>
+                    <p className="text-base min-[400px]:text-lg sm:text-2xl font-bold break-words">{formatCurrency(quote.price)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Variação do Dia</p>
                     <div className="flex items-center gap-1">
                       {quote.changePercent >= 0 ? (
-                        <TrendingUp className="h-4 w-4 text-success" />
+                        <TrendingUp className="h-4 w-4 shrink-0 text-success" />
                       ) : (
                         <TrendingDown className="h-4 w-4 text-destructive" />
                       )}
-                      <p className={`text-2xl font-bold ${quote.changePercent >= 0 ? 'text-success' : 'text-destructive'}`}>
+                      <p className={`text-base min-[400px]:text-lg sm:text-2xl font-bold ${quote.changePercent >= 0 ? 'text-success' : 'text-destructive'}`}>
                         {quote.changePercent >= 0 ? '+' : ''}{quote.changePercent.toFixed(2)}%
                       </p>
                     </div>
@@ -235,7 +235,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                   {currentMarketValue !== null && (
                     <div>
                       <p className="text-xs text-muted-foreground">Valor de Mercado</p>
-                      <p className="text-2xl font-bold text-[hsl(280,70%,50%)]">
+                      <p className="text-base min-[400px]:text-lg sm:text-2xl font-bold text-[hsl(280,70%,50%)] break-words">
                         {formatCurrency(currentMarketValue)}
                       </p>
                     </div>
@@ -245,11 +245,11 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                       <p className="text-xs text-muted-foreground">Ganho/Perda Total</p>
                       <div className="flex items-center gap-1">
                         {totalGainLoss >= 0 ? (
-                          <TrendingUp className="h-4 w-4 text-success" />
+                          <TrendingUp className="h-4 w-4 shrink-0 text-success" />
                         ) : (
                           <TrendingDown className="h-4 w-4 text-destructive" />
                         )}
-                        <p className={`text-2xl font-bold ${totalGainLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
+                        <p className={`text-base min-[400px]:text-lg sm:text-2xl font-bold break-words ${totalGainLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
                           {totalGainLoss >= 0 ? '+' : ''}{formatCurrency(totalGainLoss)}
                         </p>
                       </div>
@@ -262,7 +262,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                   )}
                 </div>
                 {lastUpdated && (
-                  <p className="text-xs text-muted-foreground text-right">
+                  <p className="text-xs text-muted-foreground sm:text-right">
                     Atualizado às {format(lastUpdated, 'HH:mm:ss', { locale: ptBR })} • Auto-refresh a cada 3 min
                   </p>
                 )}
