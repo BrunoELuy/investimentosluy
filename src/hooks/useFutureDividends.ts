@@ -421,19 +421,19 @@ export function useFutureDividends() {
           txByTicker.get(key)!.push(tx);
         }
 
-        const positionByTicker = new Map<string, StockPosition>();
+        // todas as linhas do mesmo ticker (ex.: duas corretoras) entram na conta
+        const positionsByTicker = new Map<string, StockPosition[]>();
         for (const s of stocks) {
-          positionByTicker.set(s.ticker!.toUpperCase(), {
-            quantity: s.quantity ?? 0,
-            startDate: s.start_date,
-          });
+          const key = s.ticker!.toUpperCase();
+          if (!positionsByTicker.has(key)) positionsByTicker.set(key, []);
+          positionsByTicker.get(key)!.push({ quantity: s.quantity ?? 0, startDate: s.start_date });
         }
 
         for (const [ticker, dividends] of Object.entries(dividendsByTicker)) {
           const txs = txByTicker.get(ticker) ?? [];
-          const position = positionByTicker.get(ticker);
+          const positions = positionsByTicker.get(ticker) ?? [];
           all.push(
-            ...buildFutureDividendsForTicker(ticker, dividends, txs, position ? [position] : []),
+            ...buildFutureDividendsForTicker(ticker, dividends, txs, positions),
           );
         }
       }

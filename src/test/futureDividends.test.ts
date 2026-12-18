@@ -400,6 +400,20 @@ describe('buildFutureDividendsForTicker', () => {
     );
     expect(result[0]).toMatchObject({ quantityOnDateCom: 700, totalAmount: 350 });
   });
+
+  it('soma as linhas do mesmo ticker em corretoras diferentes', () => {
+    const result = buildFutureDividendsForTicker(
+      'PSSA3',
+      [pssaDividend],
+      [],
+      [
+        { quantity: 100, startDate: '2026-02-01' }, // antes da data-com
+        { quantity: 50, startDate: '2026-08-01' }, // antes da data-com
+        { quantity: 400, startDate: '2026-10-01' }, // depois: não conta
+      ],
+    );
+    expect(result[0]).toMatchObject({ quantityOnDateCom: 150, totalAmount: 75 });
+  });
 });
 
 describe('preserveOrphanDividendsOnStockDelete', () => {
