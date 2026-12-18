@@ -1,6 +1,7 @@
 import {
   Landmark,
   Rocket,
+  TrendingUp,
 } from 'lucide-react';
 import type { TrainingCategory, TrainingModule } from './types';
 
@@ -126,6 +127,48 @@ export const TRAINING_MODULES: TrainingModule[] = [
         title: 'Salvar',
         description:
           'Revise e clique em <b>Criar Investimento</b>. Ele vai aparecer na lista com rendimento bruto, líquido e o IR estimado.<br><br>Dica: se você tem muitos títulos, a <b>Importação B3</b> cadastra tudo de uma vez.',
+      },
+    ],
+  },
+  {
+    id: 'acoes',
+    title: 'Cadastrar ações',
+    summary: 'Como lançar uma ação com ticker, quantidade e preço médio para acompanhar a cotação.',
+    category: 'carteira',
+    icon: TrendingUp,
+    minutes: 2,
+    steps: [
+      {
+        route: '/investments',
+        target: 'inv-new-button',
+        waitFor: 'click',
+        title: 'Ações também começam aqui',
+        description: 'Ações usam o mesmo formulário dos outros investimentos.',
+        instruction: 'Clique em <b>Novo Investimento</b>.',
+      },
+      {
+        target: 'form-type',
+        title: 'Escolha "Ação"',
+        description:
+          'Abra a lista e selecione <b>Ação</b>. O formulário muda: somem taxa e vencimento e aparecem ticker e quantidade.<br><br>Depois de escolher, clique em <b>Próximo</b>.',
+      },
+      {
+        target: 'form-ticker',
+        title: 'Ticker',
+        description:
+          'O código negociado na B3, como <b>PETR4</b> ou <b>BBSE3</b>. É com ele que o sistema busca a cotação em tempo real e os proventos futuros.',
+      },
+      {
+        target: 'form-value',
+        title: 'Valor total e quantidade',
+        description:
+          'Informe o <b>valor total investido</b> e a <b>quantidade de papéis</b>. O preço médio é calculado automaticamente (valor ÷ quantidade).',
+      },
+      {
+        target: 'form-submit',
+        title: 'Pronto',
+        description:
+          'Salve e a ação aparece na lista com a cotação do dia e o ganho/perda. Novas compras e vendas são registradas como <b>aportes</b> na tela da ação; veja o treinamento <i>"Acompanhar uma ação"</i>.',
       },
     ],
   },
