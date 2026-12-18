@@ -1,4 +1,5 @@
 import {
+  FileSpreadsheet,
   Landmark,
   LineChart,
   Rocket,
@@ -215,6 +216,54 @@ export const TRAINING_MODULES: TrainingModule[] = [
         title: 'Minha tese',
         description:
           'Anote por que comprou: preço-teto, indicadores, quando venderia. Reler a tese antes de decidir evita decisões no impulso.',
+      },
+    ],
+  },
+  {
+    id: 'importar-b3',
+    title: 'Importar da B3',
+    summary: 'Traga posições, negociações e proventos direto do extrato da Área do Investidor.',
+    category: 'carteira',
+    icon: FileSpreadsheet,
+    minutes: 4,
+    steps: [
+      {
+        route: '/import-b3',
+        title: 'Por que importar?',
+        description:
+          'A B3 registra tudo o que está em seu CPF: ações, títulos de renda fixa, Tesouro e proventos. Importando o extrato, você evita digitar um a um e confere se a carteira do app bate com a oficial.',
+      },
+      {
+        route: '/import-b3',
+        target: 'b3-guide',
+        title: 'Baixando o arquivo na B3',
+        description:
+          '1. Entre em <b>investidor.b3.com.br</b>.<br>2. Vá em <b>Extratos</b>.<br>3. Escolha <b>Movimentação</b> (recomendado: traz compras, vendas e proventos) ou <b>Posição</b>.<br>4. Filtre o período e clique em <b>Exportar → Excel</b>.<br><br>Envie o arquivo original, sem renomear colunas nem apagar linhas.',
+      },
+      {
+        route: '/import-b3',
+        target: 'b3-upload',
+        title: 'Enviar o arquivo',
+        description:
+          'Selecione o .xlsx ou .csv. O sistema detecta sozinho o tipo de relatório e valida as colunas antes de fazer qualquer alteração.',
+      },
+      {
+        route: '/import-b3',
+        title: 'O que acontece depois',
+        description:
+          '<b>Extrato de Movimentação</b>: aparece uma prévia em abas (Renda Fixa, Ações e Proventos). Revise, ajuste taxas que a B3 não informa e clique em <b>Confirmar e Salvar Tudo</b>.<br><br><b>Posição</b>: aparece uma tabela de conciliação comparando o que a B3 diz com o que está no app, destacando diferenças para você corrigir.',
+      },
+      {
+        route: '/import-b3',
+        target: 'b3-dividends',
+        title: 'Proventos importados',
+        description: 'Dividendos e JCP recebidos ficam listados aqui e alimentam o gráfico de proventos.',
+      },
+      {
+        route: '/import-b3',
+        target: 'b3-history',
+        title: 'Histórico de importações',
+        description: 'Cada arquivo enviado fica registrado com data e quantidade de divergências. Importe todo mês para manter a carteira em dia.',
       },
     ],
   },
