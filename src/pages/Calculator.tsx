@@ -6,8 +6,8 @@ export default function Calculator() {
   return (
     <Tabs defaultValue="simulator" className="space-y-4">
       <TabsList>
-        <TabsTrigger value="simulator">Simulador</TabsTrigger>
-        <TabsTrigger value="comparator">Comparador de Taxas</TabsTrigger>
+        <TabsTrigger value="simulator" data-tour="calc-tab-simulator">Simulador</TabsTrigger>
+        <TabsTrigger value="comparator" data-tour="calc-tab-comparator">Comparador de Taxas</TabsTrigger>
       </TabsList>
       <TabsContent value="simulator">
         <InvestmentSimulator />
