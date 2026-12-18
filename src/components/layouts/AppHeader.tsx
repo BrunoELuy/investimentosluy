@@ -24,10 +24,14 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4">
-      <SidebarTrigger className="-ml-1" />
+      <SidebarTrigger className="-ml-1" data-tour="sidebar-trigger" />
       <h1 className="flex-1 truncate text-base font-semibold">{title}</h1>
-      <OnlineStatusIndicator />
-      <ThemeToggle />
+      <span data-tour="online-status" className="flex">
+        <OnlineStatusIndicator />
+      </span>
+      <span data-tour="theme-toggle" className="flex">
+        <ThemeToggle />
+      </span>
     </header>
   );
 }
