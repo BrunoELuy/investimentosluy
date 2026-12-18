@@ -51,17 +51,7 @@ export function StockAportesList({ ticker }: StockAportesListProps) {
                   <tr key={tx.id} className="border-b last:border-0">
                     <td className="p-2.5 font-mono">{formatDate(tx.date)}</td>
                     <td className="p-2.5">
-                      <Badge
-                        variant="outline"
-                        className={
-                          isBuy
-                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 gap-1'
-                            : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-300 gap-1'
-                        }
-                      >
-                        {isBuy ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
-                        {isBuy ? 'Compra' : 'Venda'}
-                      </Badge>
+                      <OperationBadge isBuy={isBuy} />
                     </td>
                     <td className="p-2.5 text-right font-mono">{tx.quantity}</td>
                     <td className="p-2.5 text-right font-mono">
@@ -79,5 +69,21 @@ export function StockAportesList({ ticker }: StockAportesListProps) {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function OperationBadge({ isBuy }: { isBuy: boolean }) {
+  return (
+    <Badge
+      variant="outline"
+      className={
+        isBuy
+          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 gap-1'
+          : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-300 gap-1'
+      }
+    >
+      {isBuy ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
+      {isBuy ? 'Compra' : 'Venda'}
+    </Badge>
   );
 }
