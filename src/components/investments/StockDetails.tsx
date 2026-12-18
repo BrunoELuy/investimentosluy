@@ -394,7 +394,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {/* Notes — Minha Tese */}
       <Card>
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
               <NotebookPen className="h-4 w-4 text-[hsl(280,70%,50%)]" />
               Minha Tese / Anotações
@@ -422,7 +422,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                 className="min-h-[120px] resize-y text-sm"
                 autoFocus
               />
-              <div className="flex gap-2 justify-end">
+              <div className="flex flex-wrap gap-2 justify-end">
                 <Button variant="ghost" size="sm" className="gap-1.5" onClick={handleCancelNotes} disabled={isSavingNotes}>
                   <X className="h-3 w-3" />
                   Cancelar
@@ -434,7 +434,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
               </div>
             </div>
           ) : investment.notes ? (
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">{investment.notes}</p>
+            <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">{investment.notes}</p>
           ) : (
             <p className="text-sm text-muted-foreground/60 italic">
               Nenhuma anotação ainda. Registre sua tese de investimento, indicadores de entrada/saída, preço-teto...
