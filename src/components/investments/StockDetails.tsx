@@ -115,21 +115,21 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" onClick={onBack} className="gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="ghost" onClick={onBack} className="gap-2 px-2 sm:px-4">
           <ArrowLeft className="h-4 w-4" />
           Voltar
         </Button>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={onEdit} className="gap-2">
+          <Button variant="outline" onClick={onEdit} className="gap-2" aria-label="Editar">
             <Edit className="h-4 w-4" />
-            Editar
+            <span className="hidden sm:inline">Editar</span>
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" className="gap-2">
+              <Button variant="destructive" className="gap-2" aria-label="Excluir">
                 <Trash2 className="h-4 w-4" />
-                Excluir
+                <span className="hidden sm:inline">Excluir</span>
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
