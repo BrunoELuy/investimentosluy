@@ -5,6 +5,7 @@ import {
   Landmark,
   LineChart,
   Rocket,
+  Scale,
   TrendingUp,
 } from 'lucide-react';
 import type { TrainingCategory, TrainingModule } from './types';
@@ -377,6 +378,44 @@ export const TRAINING_MODULES: TrainingModule[] = [
         target: 'sim-chart',
         title: 'Gráfico da projeção',
         description: 'Mostra o crescimento mês a mês. A curva fica mais inclinada com o tempo: são os juros compostos.',
+      },
+    ],
+  },
+  {
+    id: 'comparador',
+    title: 'Usar o Comparador de Taxas',
+    summary: 'Descubra qual oferta rende mais no líquido: CDB x LCA x Tesouro, lado a lado.',
+    category: 'ferramentas',
+    icon: Scale,
+    minutes: 3,
+    steps: [
+      {
+        route: '/calculator',
+        target: 'calc-tab-comparator',
+        waitFor: 'click',
+        title: 'Comparador de Taxas',
+        description: 'Útil quando o banco oferece várias opções e você quer saber qual realmente rende mais.',
+        instruction: 'Clique na aba <b>Comparador de Taxas</b>.',
+      },
+      {
+        target: 'cmp-config',
+        title: 'Valor e prazo',
+        description: 'Defina quanto vai investir e por quanto tempo. Todas as opções serão comparadas nas mesmas condições.',
+      },
+      {
+        target: 'cmp-add',
+        waitFor: 'click',
+        waitForSelector: '[data-tour="cmp-add-button"]',
+        title: 'Adicionar opções',
+        description:
+          'Dê um nome, escolha o tipo (CDB, LCA, Tesouro), o indexador e a taxa. Coloque quantas opções quiser.<br><br>Exemplo clássico: <i>CDB 110% CDI</i> x <i>LCA 90% CDI</i>.',
+        instruction: 'Preencha uma opção e clique em <b>Adicionar</b>.',
+      },
+      {
+        target: 'cmp-results',
+        title: 'Resultado da comparação',
+        description:
+          'A tabela ordena pelo <b>rendimento líquido</b> e mostra o IR de cada opção. Com duas ou mais opções, o troféu marca a vencedora e aparece quanto ela rende a mais.<br><br>Por que o líquido? Porque uma taxa bruta maior pode perder para uma isenta depois do imposto.',
       },
     ],
   },
