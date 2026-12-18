@@ -69,6 +69,15 @@ function toDriveStep(step: TrainingStep, index: number, steps: TrainingStep[]): 
         : 'click'
       : undefined,
     advanceDelay: step.waitFor ? 250 : undefined,
+    // com wrongClickHint, cliques em outras partes do elemento destacado (ex.: um CDB na lista) são bloqueados
+    onInteraction: step.waitForSelector && step.wrongClickHint
+      ? (_el, _s, { event, region, driver: drv }) => {
+          if (region !== 'element') return;
+          if ((event.target as Element | null)?.closest?.(step.waitForSelector!)) return;
+          drv.nudge(step.wrongClickHint);
+          return false;
+        }
+      : undefined,
     data: { target: step.target, route: step.route },
     popover: {
       title: step.title,

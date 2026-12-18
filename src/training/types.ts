@@ -21,6 +21,11 @@ export interface TrainingStep {
   waitFor?: 'click';
   /** Filtro opcional para o clique: só avança se o clique acontecer dentro deste seletor. */
   waitForSelector?: string;
+  /**
+   * Com waitForSelector: bloqueia cliques no elemento destacado fora do seletor e mostra este aviso.
+   * Sem ele, os outros cliques funcionam normalmente (ex.: digitar nos campos antes de clicar em Adicionar).
+   */
+  wrongClickHint?: string;
   /** Texto curto de instrução exibido quando o passo espera uma ação. */
   instruction?: string;
   /** Mostrar só no desktop (ex.: itens do menu lateral, que no celular ficam escondidos). */
