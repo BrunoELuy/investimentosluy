@@ -335,7 +335,16 @@ describe('buildHoldingLots', () => {
 });
 
 describe('buildFutureDividendsForTicker', () => {
-  it('usa currentQty como fallback quando não há transações', () => {
+  // provento com data-com 23/09/2026 e pagamento em abril de 2027
+  const pssaDividend = {
+    assetIssued: 'PORTO SEGURO',
+    lastDatePrior: '2026-09-23T00:00:00',
+    paymentDate: '2027-04-15T00:00:00',
+    rate: 0.5,
+    relatedTo: 'JCP',
+  };
+
+  it('sem transações: recebe quem comprou até a data-com (pela Data da Compra)', () => {
     const result = buildFutureDividendsForTicker(
       'bbse3',
       [
@@ -348,7 +357,7 @@ describe('buildFutureDividendsForTicker', () => {
         },
       ],
       [],
-      100,
+      [{ quantity: 100, startDate: '2026-03-01' }],
     );
 
     expect(result).toHaveLength(1);
@@ -359,6 +368,37 @@ describe('buildFutureDividendsForTicker', () => {
       quantityOnDateCom: 100,
       totalAmount: 150,
     });
+  });
+
+  it('ação comprada depois da data-com NÃO recebe o provento (regressão PSSA3)', () => {
+    const result = buildFutureDividendsForTicker(
+      'PSSA3',
+      [pssaDividend],
+      [],
+      [{ quantity: 200, startDate: '2026-12-03' }],
+    );
+    expect(result).toEqual([]);
+  });
+
+  it('compra no próprio dia da data-com ainda tem direito', () => {
+    const result = buildFutureDividendsForTicker(
+      'PSSA3',
+      [pssaDividend],
+      [],
+      [{ quantity: 200, startDate: '2026-09-23' }],
+    );
+    expect(result[0]).toMatchObject({ quantityOnDateCom: 200, totalAmount: 100 });
+  });
+
+  it('só as ações que já estavam na carteira na data-com entram no cálculo', () => {
+    // 1000 ações hoje: 700 cadastradas pelo formulário em janeiro + 300 em aporte de dezembro
+    const result = buildFutureDividendsForTicker(
+      'PSSA3',
+      [pssaDividend],
+      [{ operation: 'BUY', quantity: 300, date: '2026-12-01' }],
+      [{ quantity: 1000, startDate: '2026-01-15' }],
+    );
+    expect(result[0]).toMatchObject({ quantityOnDateCom: 700, totalAmount: 350 });
   });
 });
 
@@ -400,6 +440,7 @@ describe('preserveOrphanDividendsOnStockDelete', () => {
       userId: 'user-1',
       ticker: 'TIMS3',
       quantity: 240,
+      startDate: '2026-01-10',
       cachedFutureDividends: cached,
       today: '2026-11-19',
     });

@@ -266,6 +266,7 @@ export function useDeleteInvestment() {
               userId: target.user_id,
               ticker: normalizedTicker,
               quantity: target.quantity ?? 0,
+              startDate: target.start_date,
               cachedFutureDividends: cachedFuture.length > 0 ? cachedFuture : undefined,
             });
           }

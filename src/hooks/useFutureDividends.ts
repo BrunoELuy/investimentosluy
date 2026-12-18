@@ -144,17 +144,18 @@ export function splitDueAndFuture<T extends { paymentDate: string }>(
 }
 
 /**
- * Converte eventos brutos da Edge Function `stock-dividends` em `FutureDividend[]`
- * usando o histórico de transações ou a quantidade atual como fallback.
+ * Converte eventos brutos da Edge Function `stock-dividends` em `FutureDividend[]`.
+ * Só entram as ações que o usuário já tinha na data-com (ver `buildHoldingLots`).
  */
 export function buildFutureDividendsForTicker(
   ticker: string,
   dividends: DividendEvent[],
   txs: StockTransactionLite[],
-  currentQty: number,
+  positions: StockPosition[],
 ): FutureDividend[] {
   const normalizedTicker = ticker.toUpperCase();
   const result: FutureDividend[] = [];
+  const lots = buildHoldingLots(positions, txs);
 
   for (const d of dividends) {
     if (!d.paymentDate || d.rate == null) continue;
@@ -164,14 +165,8 @@ export function buildFutureDividendsForTicker(
     const paymentDate = d.paymentDate.split('T')[0];
     const { type, label } = mapRelatedTo(d.relatedTo);
 
-    let qty = calculateQuantityAtDate(txs, dateCom);
-    qty = Math.max(0, qty);
-
-    if (qty <= 0 && txs.length === 0 && currentQty > 0) {
-      qty = currentQty;
-    }
-
-    if (qty <= 0) continue;
+    const qty = Math.max(0, calculateQuantityAtDate(lots, dateCom));
+    if (qty <= 0) continue; // não tinha a ação na data-com: não recebe este provento
 
     result.push({
       id: `${normalizedTicker}-${paymentDate}-${d.rate}-${type}`,
@@ -280,6 +275,8 @@ export async function preserveOrphanDividendsOnStockDelete(params: {
   userId: string;
   ticker: string;
   quantity: number;
+  /** Data da Compra (start_date) da linha de investimento excluída. */
+  startDate: string;
   cachedFutureDividends?: FutureDividend[];
   today?: string;
 }): Promise<void> {
@@ -313,7 +310,7 @@ export async function preserveOrphanDividendsOnStockDelete(params: {
       normalizedTicker,
       dividends,
       txs,
-      params.quantity,
+      [{ quantity: params.quantity, startDate: params.startDate }],
     );
   }
 
@@ -424,16 +421,19 @@ export function useFutureDividends() {
           txByTicker.get(key)!.push(tx);
         }
 
-        const currentQtyByTicker = new Map<string, number>();
+        const positionByTicker = new Map<string, StockPosition>();
         for (const s of stocks) {
-          currentQtyByTicker.set(s.ticker!.toUpperCase(), s.quantity ?? 0);
+          positionByTicker.set(s.ticker!.toUpperCase(), {
+            quantity: s.quantity ?? 0,
+            startDate: s.start_date,
+          });
         }
 
         for (const [ticker, dividends] of Object.entries(dividendsByTicker)) {
           const txs = txByTicker.get(ticker) ?? [];
-          const currentQty = currentQtyByTicker.get(ticker) ?? 0;
+          const position = positionByTicker.get(ticker);
           all.push(
-            ...buildFutureDividendsForTicker(ticker, dividends, txs, currentQty),
+            ...buildFutureDividendsForTicker(ticker, dividends, txs, position ? [position] : []),
           );
         }
       }
