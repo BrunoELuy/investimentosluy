@@ -153,9 +153,9 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {/* Header Card - Purple theme for stocks */}
       <Card className="border-l-4 border-l-[hsl(280,70%,50%)] bg-gradient-to-br from-[hsl(280,70%,50%)]/5 to-transparent">
         <CardHeader>
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
                 <Badge className="text-sm bg-[hsl(280,70%,50%)] hover:bg-[hsl(280,70%,45%)]">
                   Ação
                 </Badge>
@@ -165,23 +165,23 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                   </Badge>
                 )}
               </div>
-              <CardTitle className="text-2xl">{investment.name}</CardTitle>
-              <div className="flex items-center gap-1 text-muted-foreground mt-1">
-                <Building2 className="h-4 w-4" />
+              <CardTitle className="text-xl sm:text-2xl break-words">{investment.name}</CardTitle>
+              <div className="flex items-start gap-1 text-muted-foreground mt-1 break-words">
+                <Building2 className="h-4 w-4 mt-0.5 shrink-0" />
                 {investment.institution}
               </div>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right sm:shrink-0">
               <p className="text-sm text-muted-foreground">Valor Investido</p>
-              <p className="text-3xl font-bold text-[hsl(280,70%,50%)]">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(280,70%,50%)] break-words">
                 {formatCurrency(investment.initial_value)}
               </p>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Calendar className="h-4 w-4" />
+          <div className="flex items-start gap-1 text-muted-foreground">
+            <Calendar className="h-4 w-4 mt-0.5 shrink-0" />
             <span>Comprado em {format(new Date(investment.start_date), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
           </div>
         </CardContent>
