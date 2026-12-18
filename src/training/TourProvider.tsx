@@ -18,7 +18,10 @@ import { tourSelector } from './tourDom';
  */
 
 const MOBILE_QUERY = '(max-width: 767px)';
-const ELEMENT_TIMEOUT_MS = 3500;
+/** Depois de trocar de tela, os dados podem demorar para carregar. */
+const ELEMENT_TIMEOUT_AFTER_NAVIGATION_MS = 3500;
+/** Na mesma tela, um elemento ausente quase sempre continua ausente: não vale esperar muito. */
+const ELEMENT_TIMEOUT_SAME_PAGE_MS = 700;
 
 function isVisible(el: Element | null): el is HTMLElement {
   if (!el) return false;
@@ -26,7 +29,7 @@ function isVisible(el: Element | null): el is HTMLElement {
   return rect.width > 0 || rect.height > 0;
 }
 
-function waitForTarget(target: string | undefined, timeoutMs = ELEMENT_TIMEOUT_MS): Promise<void> {
+function waitForTarget(target: string | undefined, timeoutMs: number): Promise<void> {
   if (!target) return new Promise(r => setTimeout(r, 150));
   const sel = tourSelector(target);
   return new Promise(resolve => {
@@ -116,8 +119,12 @@ export function TourProvider({ userId, children }: { userId: string | undefined;
       if (!d || !step || busyRef.current) return;
       busyRef.current = true;
       try {
-        if (step.route && pathRef.current !== step.route) navigate(step.route);
-        await waitForTarget(step.target);
+        const mustNavigate = !!step.route && pathRef.current !== step.route;
+        if (mustNavigate) navigate(step.route!);
+        await waitForTarget(
+          step.target,
+          mustNavigate ? ELEMENT_TIMEOUT_AFTER_NAVIGATION_MS : ELEMENT_TIMEOUT_SAME_PAGE_MS,
+        );
         if (driverRef.current === d) d.moveTo(index);
       } finally {
         busyRef.current = false;
@@ -192,7 +199,7 @@ export function TourProvider({ userId, children }: { userId: string | undefined;
       const first = steps[0];
       void (async () => {
         if (first?.route && pathRef.current !== first.route) navigate(first.route);
-        await waitForTarget(first?.target);
+        await waitForTarget(first?.target, ELEMENT_TIMEOUT_AFTER_NAVIGATION_MS);
         if (driverRef.current === d) d.drive(0);
       })();
     },
