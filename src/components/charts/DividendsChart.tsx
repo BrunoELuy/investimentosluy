@@ -193,7 +193,7 @@ export function DividendsChart() {
 
   if (isLoading) {
     return (
-      <Card className="lg:col-span-2">
+      <Card data-tour="chart-dividends" className="lg:col-span-2">
         <CardContent className="p-8 text-center text-muted-foreground animate-pulse">
           Carregando histórico de proventos...
         </CardContent>
@@ -207,7 +207,7 @@ export function DividendsChart() {
   const maxYear = availableYears[0];
 
   return (
-    <Card className="lg:col-span-2">
+    <Card data-tour="chart-dividends" className="lg:col-span-2">
       <CardHeader className="pb-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-2">

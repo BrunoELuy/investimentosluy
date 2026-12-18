@@ -127,7 +127,7 @@ export function FutureDividendsChart() {
 
   if (isLoading) {
     return (
-      <Card className="lg:col-span-2">
+      <Card data-tour="chart-future-dividends" className="lg:col-span-2">
         <CardContent className="p-8 text-center text-muted-foreground animate-pulse">
           Buscando proventos futuros...
         </CardContent>
@@ -137,7 +137,7 @@ export function FutureDividendsChart() {
 
   if (dividends.length === 0) {
     return (
-      <Card className="lg:col-span-2">
+      <Card data-tour="chart-future-dividends" className="lg:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CalendarClock className="h-5 w-5 text-amber-500" />
@@ -155,7 +155,7 @@ export function FutureDividendsChart() {
   const maxYear = availableYears[0];
 
   return (
-    <Card className="lg:col-span-2">
+    <Card data-tour="chart-future-dividends" className="lg:col-span-2">
       <CardHeader className="pb-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-2">
