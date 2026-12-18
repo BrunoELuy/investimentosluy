@@ -170,7 +170,7 @@ export function InvestmentSimulator() {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Economic Rates Info */}
-          <div className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-lg">
+          <div data-tour="sim-rates" className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-lg">
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">CDI atual:</span>
               <span className="font-semibold">{cdiRate.toFixed(2)}% a.a.</span>
@@ -188,9 +188,9 @@ export function InvestmentSimulator() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div data-tour="sim-inputs" className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Investment Type */}
-            <div className="space-y-2">
+            <div data-tour="sim-type" className="space-y-2">
               <Label>Tipo de Investimento</Label>
               <Tabs value={investmentType} onValueChange={(v) => handleInvestmentTypeChange(v as InvestmentType)}>
                 <TabsList className="grid w-full grid-cols-3">
@@ -266,7 +266,7 @@ export function InvestmentSimulator() {
           </div>
 
           {/* Period Selection */}
-          <div className="space-y-4">
+          <div data-tour="sim-period" className="space-y-4">
             <Label>Período de Investimento</Label>
             <div className="flex flex-wrap gap-2">
               {presetPeriods.map((preset) => (
@@ -353,7 +353,7 @@ export function InvestmentSimulator() {
       {/* Results */}
       {simulation && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div data-tour="sim-results" className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="bg-gradient-to-br from-primary/10 to-primary/5">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-2 text-muted-foreground mb-2">
@@ -439,16 +439,18 @@ export function InvestmentSimulator() {
           )}
 
           {/* Chart */}
-          <SimulatorChart
-            initialValue={initialValue}
-            rateType={rateType}
-            rateValue={rateValue}
-            investmentType={investmentType}
-            days={simulation.days}
-            cdiRate={cdiRate}
-            selicRate={selicRate}
-            ipcaRate={ipcaRate}
-          />
+          <div data-tour="sim-chart">
+            <SimulatorChart
+              initialValue={initialValue}
+              rateType={rateType}
+              rateValue={rateValue}
+              investmentType={investmentType}
+              days={simulation.days}
+              cdiRate={cdiRate}
+              selicRate={selicRate}
+              ipcaRate={ipcaRate}
+            />
+          </div>
         </>
       )}
     </div>
