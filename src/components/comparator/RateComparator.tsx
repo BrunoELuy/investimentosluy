@@ -165,7 +165,7 @@ export function RateComparator() {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Config Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div data-tour="cmp-config" className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Valor a Investir (R$)</Label>
               <Input
@@ -218,7 +218,7 @@ export function RateComparator() {
           </div>
 
           {/* Add New Option */}
-          <div className="border rounded-lg p-4 space-y-4">
+          <div data-tour="cmp-add" className="border rounded-lg p-4 space-y-4">
             <p className="font-medium text-sm">Adicionar Investimento</p>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               <Input
@@ -266,7 +266,7 @@ export function RateComparator() {
                 value={newOption.rateValue === 0 && newOption.rateType !== 'SELIC' ? '' : newOption.rateValue}
                 onChange={(e) => setNewOption({ ...newOption, rateValue: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
               />
-              <Button onClick={addOption} disabled={!newOption.name.trim()}>
+              <Button data-tour="cmp-add-button" onClick={addOption} disabled={!newOption.name.trim()}>
                 <Plus className="h-4 w-4 mr-1" />
                 Adicionar
               </Button>
@@ -277,7 +277,7 @@ export function RateComparator() {
 
       {/* Comparison Table */}
       {comparison.length > 0 && (
-        <Card>
+        <Card data-tour="cmp-results">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5" />
