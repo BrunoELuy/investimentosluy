@@ -16,6 +16,7 @@ import Calculator from './pages/Calculator';
 import InvestmentDetail from './pages/InvestmentDetail';
 import ImportB3 from './pages/ImportB3';
 import Suggestions from './pages/Suggestions';
+import Training from './pages/Training';
 import NotFound from './pages/NotFound';
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => (
               <Route path="/calculator" element={<Calculator />} />
               <Route path="/import-b3" element={<ImportB3 />} />
               <Route path="/suggestions" element={<Suggestions />} />
+              <Route path="/training" element={<Training />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

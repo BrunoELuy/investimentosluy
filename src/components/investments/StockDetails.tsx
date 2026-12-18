@@ -115,21 +115,21 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" onClick={onBack} className="gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="ghost" onClick={onBack} className="gap-2 px-2 sm:px-4">
           <ArrowLeft className="h-4 w-4" />
           Voltar
         </Button>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={onEdit} className="gap-2">
+          <Button variant="outline" onClick={onEdit} className="gap-2" aria-label="Editar">
             <Edit className="h-4 w-4" />
-            Editar
+            <span className="hidden sm:inline">Editar</span>
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" className="gap-2">
+              <Button variant="destructive" className="gap-2" aria-label="Excluir">
                 <Trash2 className="h-4 w-4" />
-                Excluir
+                <span className="hidden sm:inline">Excluir</span>
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -153,9 +153,9 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {/* Header Card - Purple theme for stocks */}
       <Card className="border-l-4 border-l-[hsl(280,70%,50%)] bg-gradient-to-br from-[hsl(280,70%,50%)]/5 to-transparent">
         <CardHeader>
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
                 <Badge className="text-sm bg-[hsl(280,70%,50%)] hover:bg-[hsl(280,70%,45%)]">
                   Ação
                 </Badge>
@@ -165,23 +165,23 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                   </Badge>
                 )}
               </div>
-              <CardTitle className="text-2xl">{investment.name}</CardTitle>
-              <div className="flex items-center gap-1 text-muted-foreground mt-1">
-                <Building2 className="h-4 w-4" />
+              <CardTitle className="text-xl sm:text-2xl break-words">{investment.name}</CardTitle>
+              <div className="flex items-start gap-1 text-muted-foreground mt-1 break-words">
+                <Building2 className="h-4 w-4 mt-0.5 shrink-0" />
                 {investment.institution}
               </div>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right sm:shrink-0">
               <p className="text-sm text-muted-foreground">Valor Investido</p>
-              <p className="text-3xl font-bold text-[hsl(280,70%,50%)]">
+              <p className="text-2xl sm:text-3xl font-bold text-[hsl(280,70%,50%)] break-words">
                 {formatCurrency(investment.initial_value)}
               </p>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Calendar className="h-4 w-4" />
+          <div className="flex items-start gap-1 text-muted-foreground">
+            <Calendar className="h-4 w-4 mt-0.5 shrink-0" />
             <span>Comprado em {format(new Date(investment.start_date), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
           </div>
         </CardContent>
@@ -189,10 +189,10 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
 
       {/* Real-time Quote Card */}
       {investment.ticker && (
-        <Card className="border-[hsl(280,70%,50%)]/30 bg-gradient-to-r from-[hsl(280,70%,50%)]/10 to-transparent">
+        <Card data-tour="stock-quote" className="border-[hsl(280,70%,50%)]/30 bg-gradient-to-r from-[hsl(280,70%,50%)]/10 to-transparent">
           <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
                 📈 Cotação em Tempo Real
               </CardTitle>
               <Button
@@ -200,30 +200,31 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                 size="sm"
                 onClick={refetch}
                 disabled={quotesLoading}
-                className="gap-2"
+                className="gap-2 shrink-0"
+                aria-label="Atualizar cotação"
               >
                 <RefreshCw className={`h-4 w-4 ${quotesLoading ? 'animate-spin' : ''}`} />
-                Atualizar
+                <span className="hidden sm:inline">Atualizar</span>
               </Button>
             </div>
           </CardHeader>
           <CardContent>
             {quote ? (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-4 [&>div]:min-w-0">
                   <div>
                     <p className="text-xs text-muted-foreground">Preço Atual</p>
-                    <p className="text-2xl font-bold">{formatCurrency(quote.price)}</p>
+                    <p className="text-base min-[400px]:text-lg sm:text-2xl font-bold break-words">{formatCurrency(quote.price)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Variação do Dia</p>
                     <div className="flex items-center gap-1">
                       {quote.changePercent >= 0 ? (
-                        <TrendingUp className="h-4 w-4 text-success" />
+                        <TrendingUp className="h-4 w-4 shrink-0 text-success" />
                       ) : (
                         <TrendingDown className="h-4 w-4 text-destructive" />
                       )}
-                      <p className={`text-2xl font-bold ${quote.changePercent >= 0 ? 'text-success' : 'text-destructive'}`}>
+                      <p className={`text-base min-[400px]:text-lg sm:text-2xl font-bold ${quote.changePercent >= 0 ? 'text-success' : 'text-destructive'}`}>
                         {quote.changePercent >= 0 ? '+' : ''}{quote.changePercent.toFixed(2)}%
                       </p>
                     </div>
@@ -234,7 +235,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                   {currentMarketValue !== null && (
                     <div>
                       <p className="text-xs text-muted-foreground">Valor de Mercado</p>
-                      <p className="text-2xl font-bold text-[hsl(280,70%,50%)]">
+                      <p className="text-base min-[400px]:text-lg sm:text-2xl font-bold text-[hsl(280,70%,50%)] break-words">
                         {formatCurrency(currentMarketValue)}
                       </p>
                     </div>
@@ -244,11 +245,11 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                       <p className="text-xs text-muted-foreground">Ganho/Perda Total</p>
                       <div className="flex items-center gap-1">
                         {totalGainLoss >= 0 ? (
-                          <TrendingUp className="h-4 w-4 text-success" />
+                          <TrendingUp className="h-4 w-4 shrink-0 text-success" />
                         ) : (
                           <TrendingDown className="h-4 w-4 text-destructive" />
                         )}
-                        <p className={`text-2xl font-bold ${totalGainLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
+                        <p className={`text-base min-[400px]:text-lg sm:text-2xl font-bold break-words ${totalGainLoss >= 0 ? 'text-success' : 'text-destructive'}`}>
                           {totalGainLoss >= 0 ? '+' : ''}{formatCurrency(totalGainLoss)}
                         </p>
                       </div>
@@ -261,7 +262,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                   )}
                 </div>
                 {lastUpdated && (
-                  <p className="text-xs text-muted-foreground text-right">
+                  <p className="text-xs text-muted-foreground sm:text-right">
                     Atualizado às {format(lastUpdated, 'HH:mm:ss', { locale: ptBR })} • Auto-refresh a cada 3 min
                   </p>
                 )}
@@ -280,7 +281,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
         </Card>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div data-tour="stock-summary" className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 [&>*]:min-w-0">
         <Card className="border-[hsl(280,70%,50%)]/20 bg-[hsl(280,70%,50%)]/5">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
@@ -322,8 +323,8 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
 
       {/* ← Feature 4: Aportes */}
       {investment.ticker && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
+        <div data-tour="stock-aportes" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-lg font-semibold">Aportes</h3>
             <StockAporteForm
               ticker={investment.ticker}
@@ -337,11 +338,11 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {/* Stock Info Card */}
       <Card className="border-[hsl(280,70%,50%)]/30 bg-[hsl(280,70%,50%)]/5">
         <CardContent className="pt-6">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-full bg-[hsl(280,70%,50%)]/20">
+          <div className="flex items-start gap-3 sm:items-center">
+            <div className="p-3 rounded-full bg-[hsl(280,70%,50%)]/20 shrink-0">
               <TrendingUp className="h-6 w-6 text-[hsl(280,70%,50%)]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-[hsl(280,70%,50%)]">Renda Variável</p>
               <p className="text-sm text-muted-foreground">
                 Ações são investimentos de renda variável. O valor de mercado pode oscilar diariamente.
@@ -355,24 +356,24 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {investment.ticker && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[hsl(280,70%,50%)]">
-              <Hash className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-2xl text-[hsl(280,70%,50%)]">
+              <Hash className="h-5 w-5 shrink-0" />
               Informações do Ativo
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">Código (Ticker)</p>
-                <p className="text-xl font-bold text-[hsl(280,70%,50%)]">{investment.ticker}</p>
+                <p className="text-lg sm:text-xl font-bold text-[hsl(280,70%,50%)]">{investment.ticker}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">Corretora</p>
-                <p className="text-xl font-semibold">{investment.institution}</p>
+                <p className="text-lg sm:text-xl font-semibold break-words">{investment.institution}</p>
               </div>
             </div>
             <Separator />
-            <div className="grid grid-cols-3 gap-4 text-center">
+            <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-3 sm:gap-4">
               <div className="min-w-0">
                 <p className="text-xl md:text-2xl font-bold text-[hsl(280,70%,50%)] truncate">{investment.quantity || 0}</p>
                 <p className="text-xs text-muted-foreground">Papéis</p>
@@ -391,9 +392,9 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       )}
 
       {/* Notes — Minha Tese */}
-      <Card>
+      <Card data-tour="stock-thesis">
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
               <NotebookPen className="h-4 w-4 text-[hsl(280,70%,50%)]" />
               Minha Tese / Anotações
@@ -421,7 +422,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                 className="min-h-[120px] resize-y text-sm"
                 autoFocus
               />
-              <div className="flex gap-2 justify-end">
+              <div className="flex flex-wrap gap-2 justify-end">
                 <Button variant="ghost" size="sm" className="gap-1.5" onClick={handleCancelNotes} disabled={isSavingNotes}>
                   <X className="h-3 w-3" />
                   Cancelar
@@ -433,7 +434,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
               </div>
             </div>
           ) : investment.notes ? (
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">{investment.notes}</p>
+            <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">{investment.notes}</p>
           ) : (
             <p className="text-sm text-muted-foreground/60 italic">
               Nenhuma anotação ainda. Registre sua tese de investimento, indicadores de entrada/saída, preço-teto...

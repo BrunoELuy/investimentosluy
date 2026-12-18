@@ -68,7 +68,7 @@ export function B3Upload({ onParsed }: B3UploadProps) {
 
 
   return (
-    <Card>
+    <Card data-tour="b3-upload">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
           <FileSpreadsheet className="h-5 w-5 text-primary" />

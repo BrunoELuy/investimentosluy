@@ -186,7 +186,7 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
             control={form.control}
             name="type"
             render={({ field }) => (
-              <FormItem>
+              <FormItem data-tour="form-type">
                 <FormLabel>Tipo de Investimento</FormLabel>
                 <Select onValueChange={handleTypeChange} value={field.value}>
                   <FormControl>
@@ -216,7 +216,7 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
             control={form.control}
             name="institution"
             render={({ field }) => (
-              <FormItem>
+              <FormItem data-tour="form-institution">
                 <FormLabel>{isStock ? 'Corretora' : 'Instituição'}</FormLabel>
                 <FormControl>
                   <Input
@@ -265,7 +265,7 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
               control={form.control}
               name="ticker"
               render={({ field }) => (
-                <FormItem>
+                <FormItem data-tour="form-ticker">
                   <FormLabel>Código da Ação (Ticker)</FormLabel>
                   <FormControl>
                     <Input placeholder="Ex: BBSE3" {...field} className="uppercase" />
@@ -278,7 +278,7 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div data-tour="form-value" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="initial_value"
@@ -328,7 +328,7 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
         </div>
 
         {!isStock && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div data-tour="form-rate" className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="rate_type"
@@ -399,7 +399,7 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div data-tour="form-dates" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="start_date"
@@ -520,7 +520,7 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
           )}
         />
 
-        <div className="flex gap-3 justify-end">
+        <div data-tour="form-submit" className="flex gap-3 justify-end">
           <Button type="button" variant="outline" onClick={onCancel}>
             Cancelar
           </Button>

@@ -10,7 +10,7 @@ const TYPES: Exclude<B3ReportType, 'DESCONHECIDO'>[] = ['ACOES', 'RENDA_FIXA', '
 
 export function B3FormatGuide() {
   return (
-    <Card>
+    <Card data-tour="b3-guide">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
           <Info className="h-5 w-5 text-primary" />

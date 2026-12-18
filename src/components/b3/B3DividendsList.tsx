@@ -58,7 +58,7 @@ export function B3DividendsList() {
 
     if (isLoading) {
         return (
-            <Card>
+            <Card data-tour="b3-dividends">
                 <CardContent className="p-8 text-center text-muted-foreground animate-pulse">
                     Carregando histórico de proventos...
                 </CardContent>
@@ -71,7 +71,7 @@ export function B3DividendsList() {
     }
 
     return (
-        <Card className="space-y-4">
+        <Card data-tour="b3-dividends" className="space-y-4">
             <CardHeader>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>

@@ -235,7 +235,7 @@ export function ReportExporter({ calculations }: ReportExporterProps) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
+          <div data-tour="report-type" className="space-y-2">
             <Label>Tipo de Relatório</Label>
             <Select value={reportType} onValueChange={(v) => setReportType(v as ReportType)}>
               <SelectTrigger>
@@ -264,7 +264,7 @@ export function ReportExporter({ calculations }: ReportExporterProps) {
             </Select>
           </div>
 
-          <div className="space-y-2">
+          <div data-tour="report-format" className="space-y-2">
             <Label>Formato</Label>
             <Select value={exportFormat} onValueChange={(v) => setExportFormat(v as ExportFormat)}>
               <SelectTrigger>
@@ -313,6 +313,7 @@ export function ReportExporter({ calculations }: ReportExporterProps) {
         </div>
 
         <Button 
+          data-tour="report-export"
           onClick={handleExport} 
           disabled={isExporting || filteredCalcs.length === 0}
           className="w-full"

@@ -11,7 +11,7 @@ export function B3ImportHistory() {
   const { data: imports = [], isLoading } = useB3Imports();
 
   return (
-    <Card>
+    <Card data-tour="b3-history">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
           <History className="h-5 w-5 text-primary" />
