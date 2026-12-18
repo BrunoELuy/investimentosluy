@@ -1,5 +1,6 @@
 import {
   Landmark,
+  LineChart,
   Rocket,
   TrendingUp,
 } from 'lucide-react';
@@ -169,6 +170,51 @@ export const TRAINING_MODULES: TrainingModule[] = [
         title: 'Pronto',
         description:
           'Salve e a ação aparece na lista com a cotação do dia e o ganho/perda. Novas compras e vendas são registradas como <b>aportes</b> na tela da ação; veja o treinamento <i>"Acompanhar uma ação"</i>.',
+      },
+    ],
+  },
+  {
+    id: 'acompanhar-acao',
+    title: 'Acompanhar uma ação',
+    summary: 'Cotação, preço médio, aportes e sua tese de investimento na tela da ação.',
+    category: 'carteira',
+    icon: LineChart,
+    minutes: 3,
+    requires: 'stock',
+    steps: [
+      {
+        route: '/investments',
+        target: 'inv-list',
+        waitFor: 'click',
+        waitForSelector: '[data-investment-type="ACAO"]',
+        wrongClickHint: 'Esse não é uma ação. Toque em um cartão com a borda roxa.',
+        title: 'Abra uma ação',
+        description: 'As ações aparecem com a borda roxa na lista.',
+        instruction: 'Toque em uma <b>ação</b> para abrir os detalhes.',
+      },
+      {
+        target: 'stock-quote',
+        title: 'Cotação em tempo real',
+        description:
+          '<b>Preço atual</b> e <b>variação do dia</b> vêm da bolsa (atualizam a cada 3 minutos no pregão). <b>Valor de mercado</b> é preço × quantidade, e <b>Ganho/Perda total</b> compara com o que você pagou.',
+      },
+      {
+        target: 'stock-summary',
+        title: 'Quantidade e preço médio',
+        description:
+          'O <b>preço médio</b> é o custo de cada papel considerando todas as compras. Se a cotação estiver acima dele, você está no lucro.',
+      },
+      {
+        target: 'stock-aportes',
+        title: 'Aportes (compras e vendas)',
+        description:
+          'Use <b>Novo aporte</b> para registrar cada compra. A quantidade e o preço médio são recalculados.<br><br>Aportes feitos <b>antes da data-com</b> entram no cálculo dos próximos proventos.',
+      },
+      {
+        target: 'stock-thesis',
+        title: 'Minha tese',
+        description:
+          'Anote por que comprou: preço-teto, indicadores, quando venderia. Reler a tese antes de decidir evita decisões no impulso.',
       },
     ],
   },
