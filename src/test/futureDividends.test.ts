@@ -39,6 +39,7 @@ import {
   splitDueAndFuture,
   reconcileDueDividends,
   buildFutureDividendsForTicker,
+  buildHoldingLots,
   filterOrphanCandidates,
   mergeFutureDividends,
   preserveOrphanDividendsOnStockDelete,
@@ -278,6 +279,58 @@ describe('mergeFutureDividends', () => {
     expect(merged).toHaveLength(2);
     expect(merged.find((d) => d.id === 'dup-1')?.totalAmount).toBe(200);
     expect(merged.find((d) => d.id === 'orphan-only')?.ticker).toBe('BBSE3');
+  });
+});
+
+describe('buildHoldingLots', () => {
+  const buy = (date: string, quantity: number) => ({ operation: 'BUY' as const, date, quantity });
+  const sell = (date: string, quantity: number) => ({ operation: 'SELL' as const, date, quantity });
+
+  it('sem transações: a posição inteira vira um lote na Data da Compra', () => {
+    expect(buildHoldingLots([{ quantity: 100, startDate: '2026-12-03' }], [])).toEqual([
+      buy('2026-12-03', 100),
+    ]);
+  });
+
+  it('transações que explicam toda a posição (importação B3) não geram lote extra', () => {
+    const txs = [buy('2026-01-10', 60), buy('2026-05-10', 40)];
+    expect(buildHoldingLots([{ quantity: 100, startDate: '2026-01-10' }], txs)).toEqual(txs);
+  });
+
+  it('cadastro pelo formulário + aporte: só a parte sem transação vai para a Data da Compra', () => {
+    const lots = buildHoldingLots(
+      [{ quantity: 1000, startDate: '2026-01-15' }],
+      [buy('2026-12-01', 300)],
+    );
+    expect(lots).toEqual([buy('2026-12-01', 300), buy('2026-01-15', 700)]);
+  });
+
+  it('várias linhas do mesmo ticker: transações descontam das linhas mais recentes', () => {
+    const lots = buildHoldingLots(
+      [
+        { quantity: 200, startDate: '2026-02-01' },
+        { quantity: 100, startDate: '2026-11-01' },
+      ],
+      [buy('2026-11-01', 100)],
+    );
+    expect(lots).toEqual([buy('2026-11-01', 100), buy('2026-02-01', 200)]);
+  });
+
+  it('venda registrada sem a compra: as ações vendidas existiam desde a Data da Compra', () => {
+    const lots = buildHoldingLots([{ quantity: 800, startDate: '2026-01-15' }], [sell('2026-06-01', 200)]);
+    expect(lots).toEqual([sell('2026-06-01', 200), buy('2026-01-15', 800), buy('2026-01-15', 200)]);
+  });
+
+  it('ignora linhas com quantidade zero e normaliza datas com horário', () => {
+    expect(
+      buildHoldingLots(
+        [
+          { quantity: 0, startDate: '2026-01-01' },
+          { quantity: 50, startDate: '2026-03-04T00:00:00' },
+        ],
+        [],
+      ),
+    ).toEqual([buy('2026-03-04', 50)]);
   });
 });
 

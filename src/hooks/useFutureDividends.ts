@@ -55,6 +55,12 @@ interface StockTransactionLite {
   date: string;
 }
 
+/** Uma linha de investimento do tipo ação: quantidade atual e Data da Compra (start_date). */
+export interface StockPosition {
+  quantity: number;
+  startDate: string;
+}
+
 export function mapRelatedTo(raw?: string): { type: FutureDividend['type']; label: string } {
   const v = (raw ?? '').toUpperCase();
   if (v.includes('JCP') || v.includes('JUROS')) return { type: 'JCP', label: 'JCP' };
@@ -77,6 +83,51 @@ export function calculateQuantityAtDate(
     if (tx.operation === 'SELL') qty -= Number(tx.quantity) || 0;
   }
   return qty; // pode ser negativo; o caller aplica Math.max(0, ...)
+}
+
+/**
+ * Monta os lotes datados de um ticker para saber quantas ações o usuário tinha em cada data-com.
+ *
+ * - Transações (aportes, importação B3) entram cada uma na sua data.
+ * - A parte da posição que nenhuma transação explica (ex.: ação cadastrada pelo formulário,
+ *   que não gera transação) entra como compra na Data da Compra da linha de investimento.
+ *
+ * Com várias linhas do mesmo ticker, as transações são descontadas das linhas mais recentes
+ * primeiro (um aporte registrado costuma ser a compra mais nova). Se as transações somam vendas
+ * líquidas, as ações vendidas existiam antes: elas voltam como compra na Data da Compra mais antiga.
+ */
+export function buildHoldingLots(
+  positions: StockPosition[],
+  txs: StockTransactionLite[],
+): StockTransactionLite[] {
+  const lots: StockTransactionLite[] = txs.map((tx) => ({
+    operation: tx.operation,
+    quantity: Number(tx.quantity) || 0,
+    date: tx.date.split('T')[0],
+  }));
+
+  const rows = positions
+    .map((p) => ({ quantity: Math.max(0, Number(p.quantity) || 0), date: p.startDate.split('T')[0] }))
+    .filter((p) => p.quantity > 0)
+    .sort((a, b) => b.date.localeCompare(a.date)); // mais recente primeiro
+  if (rows.length === 0) return lots;
+
+  const netTx = lots.reduce((acc, l) => acc + (l.operation === 'BUY' ? l.quantity : -l.quantity), 0);
+
+  let explainedByTx = Math.max(0, netTx);
+  for (const row of rows) {
+    const covered = Math.min(row.quantity, explainedByTx);
+    explainedByTx -= covered;
+    const untracked = row.quantity - covered;
+    if (untracked > 0) lots.push({ operation: 'BUY', quantity: untracked, date: row.date });
+  }
+
+  if (netTx < 0) {
+    const oldest = rows[rows.length - 1];
+    lots.push({ operation: 'BUY', quantity: -netTx, date: oldest.date });
+  }
+
+  return lots;
 }
 
 export function splitDueAndFuture<T extends { paymentDate: string }>(
