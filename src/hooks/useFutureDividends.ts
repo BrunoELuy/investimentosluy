@@ -340,8 +340,9 @@ export function useFutureDividends() {
     new Set(stocks.map((i) => i.ticker!.toUpperCase())),
   ).sort();
 
+  // inclui a Data da Compra: mudar a data muda quem tem direito aos proventos
   const positionsSignature = stocks
-    .map((i) => `${i.ticker!.toUpperCase()}:${i.quantity ?? 0}`)
+    .map((i) => `${i.ticker!.toUpperCase()}:${i.quantity ?? 0}:${i.start_date}`)
     .sort()
     .join('|');
 
