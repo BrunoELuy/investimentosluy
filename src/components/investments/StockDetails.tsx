@@ -324,7 +324,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {/* ← Feature 4: Aportes */}
       {investment.ticker && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-lg font-semibold">Aportes</h3>
             <StockAporteForm
               ticker={investment.ticker}
