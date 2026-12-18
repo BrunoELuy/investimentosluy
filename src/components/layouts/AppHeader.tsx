@@ -1,4 +1,6 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { GraduationCap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { OnlineStatusIndicator } from '@/components/OnlineStatusIndicator';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -12,6 +14,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/calculator': 'Calculador',
   '/import-b3': 'Importação B3',
   '/suggestions': 'Sugestões',
+  '/training': 'Treinamentos',
 };
 
 function getPageTitle(pathname: string): string {
@@ -21,6 +24,7 @@ function getPageTitle(pathname: string): string {
 
 export function AppHeader() {
   const location = useLocation();
+  const navigate = useNavigate();
   const title = getPageTitle(location.pathname);
 
   return (
@@ -30,6 +34,17 @@ export function AppHeader() {
       <span data-tour="online-status" className="flex">
         <OnlineStatusIndicator />
       </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8"
+        onClick={() => navigate('/training')}
+        aria-label="Treinamentos"
+        title="Treinamentos"
+        data-tour="help-button"
+      >
+        <GraduationCap className="h-4 w-4" />
+      </Button>
       <span data-tour="theme-toggle" className="flex">
         <ThemeToggle />
       </span>
