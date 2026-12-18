@@ -281,7 +281,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
         </Card>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 [&>*]:min-w-0">
         <Card className="border-[hsl(280,70%,50%)]/20 bg-[hsl(280,70%,50%)]/5">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
