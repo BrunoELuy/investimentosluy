@@ -191,8 +191,8 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {investment.ticker && (
         <Card className="border-[hsl(280,70%,50%)]/30 bg-gradient-to-r from-[hsl(280,70%,50%)]/10 to-transparent">
           <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
                 📈 Cotação em Tempo Real
               </CardTitle>
               <Button
@@ -200,10 +200,11 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
                 size="sm"
                 onClick={refetch}
                 disabled={quotesLoading}
-                className="gap-2"
+                className="gap-2 shrink-0"
+                aria-label="Atualizar cotação"
               >
                 <RefreshCw className={`h-4 w-4 ${quotesLoading ? 'animate-spin' : ''}`} />
-                Atualizar
+                <span className="hidden sm:inline">Atualizar</span>
               </Button>
             </div>
           </CardHeader>
