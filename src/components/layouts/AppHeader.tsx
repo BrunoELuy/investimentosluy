@@ -11,6 +11,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/reports': 'Relatórios',
   '/calculator': 'Calculador',
   '/import-b3': 'Importação B3',
+  '/suggestions': 'Sugestões',
 };
 
 function getPageTitle(pathname: string): string {
