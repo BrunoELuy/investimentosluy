@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Calculator,
+  Coins,
   FileSpreadsheet,
   FileText,
   Landmark,
@@ -476,6 +477,36 @@ export const TRAINING_MODULES: TrainingModule[] = [
         target: 'report-export',
         title: 'Gerar',
         description: 'Clique para baixar o arquivo. Marque a opção de incluir vencidos se precisar do histórico completo.',
+      },
+    ],
+  },
+  {
+    id: 'proventos',
+    title: 'Entender os proventos',
+    summary: 'Dividendos, JCP, data-com e como o sistema prevê o que você vai receber.',
+    category: 'analise',
+    icon: Coins,
+    minutes: 2,
+    steps: [
+      {
+        route: '/charts',
+        title: 'O que são proventos',
+        description:
+          '<b>Dividendos</b>: parte do lucro distribuída aos acionistas. Para a maioria dos investidores pessoa física é isenta; desde 2026 há retenção de 10% só quando uma mesma empresa paga mais de R$ 50 mil no mês.<br><b>JCP</b> (juros sobre capital próprio): também distribui lucro, mas já vem com IR retido na fonte.<br><br>Para ter direito, você precisa ter a ação no fim do pregão da <b>data-com</b>.',
+      },
+      {
+        route: '/charts',
+        target: 'chart-future-dividends',
+        title: 'Previsão de proventos',
+        description:
+          'O sistema busca os proventos já anunciados de cada ação da carteira e multiplica pela quantidade que você tinha na data-com. Use o filtro por ticker para ver uma empresa específica.',
+      },
+      {
+        route: '/charts',
+        target: 'chart-dividends',
+        title: 'Proventos recebidos',
+        description:
+          'O histórico vem da importação da B3 (Extrato de Movimentação). O botão <b>Zerar</b> apaga os proventos importados, útil para reimportar do zero.',
       },
     ],
   },
