@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   FileSpreadsheet,
   Landmark,
   LineChart,
@@ -264,6 +265,64 @@ export const TRAINING_MODULES: TrainingModule[] = [
         target: 'b3-history',
         title: 'Histórico de importações',
         description: 'Cada arquivo enviado fica registrado com data e quantidade de divergências. Importe todo mês para manter a carteira em dia.',
+      },
+    ],
+  },
+  {
+    id: 'graficos',
+    title: 'Como analisar os gráficos',
+    summary: 'Leia a distribuição da carteira, a performance de cada ativo e a evolução mês a mês.',
+    category: 'analise',
+    icon: BarChart3,
+    minutes: 4,
+    steps: [
+      {
+        route: '/charts',
+        title: 'Para que servem os gráficos',
+        description:
+          'Eles respondem três perguntas: <b>onde está meu dinheiro?</b> (distribuição), <b>quem está rendendo melhor?</b> (performance) e <b>estou crescendo?</b> (evolução).',
+      },
+      {
+        route: '/charts',
+        target: 'chart-type',
+        title: 'Distribuição por tipo',
+        description:
+          'Mostra quanto da carteira está em CDB, LCA, Tesouro e Ações. Passe o dedo ou o mouse em cada fatia para ver o valor.<br><br><b>Como usar:</b> compare com o seu plano. Se queria 20% em ações e está com 40%, é sinal de rebalancear.',
+      },
+      {
+        route: '/charts',
+        target: 'chart-institution',
+        title: 'Distribuição por instituição',
+        description:
+          'Quanto está em cada banco/corretora.<br><br><b>Atenção ao FGC:</b> CDB e LCA são garantidos até <b>R$ 250 mil por CPF por instituição</b>. Se uma fatia passar disso, considere diversificar.',
+      },
+      {
+        route: '/charts',
+        target: 'chart-performance',
+        title: 'Performance por investimento',
+        description:
+          'Cada barra é um investimento: a primeira cor é o rendimento <b>bruto</b>, a segunda o <b>líquido</b> (após IR/IOF).<br><br><b>Como usar:</b> compare pelo líquido. Uma LCA com barra bruta menor pode render mais que um CDB, porque é isenta. Lembre que investimentos mais antigos naturalmente acumulam mais %.',
+      },
+      {
+        route: '/charts',
+        target: 'chart-evolution',
+        title: 'Evolução da carteira',
+        description:
+          'Valor da carteira nos últimos 12 meses, bruto e líquido.<br><br><b>Como usar:</b> uma linha subindo de forma constante é sinal de juros compostos funcionando. Degraus representam novos aportes. A distância entre as linhas é o imposto que seria pago no resgate.',
+      },
+      {
+        route: '/charts',
+        target: 'chart-dividends',
+        title: 'Proventos recebidos',
+        description:
+          'Dividendos e JCP recebidos por mês (aparece quando há proventos importados da B3). Use as setas para trocar o ano e veja se sua renda passiva está crescendo.',
+      },
+      {
+        route: '/charts',
+        target: 'chart-future-dividends',
+        title: 'Proventos a receber',
+        description:
+          'Proventos já anunciados pelas empresas das suas ações, com a quantidade que você tinha na data-com. É uma boa previsão do que vai cair na conta nos próximos meses.',
       },
     ],
   },
