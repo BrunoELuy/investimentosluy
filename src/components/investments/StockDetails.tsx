@@ -189,7 +189,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
 
       {/* Real-time Quote Card */}
       {investment.ticker && (
-        <Card className="border-[hsl(280,70%,50%)]/30 bg-gradient-to-r from-[hsl(280,70%,50%)]/10 to-transparent">
+        <Card data-tour="stock-quote" className="border-[hsl(280,70%,50%)]/30 bg-gradient-to-r from-[hsl(280,70%,50%)]/10 to-transparent">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="text-base sm:text-lg flex items-center gap-2">
@@ -281,7 +281,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
         </Card>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 [&>*]:min-w-0">
+      <div data-tour="stock-summary" className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 [&>*]:min-w-0">
         <Card className="border-[hsl(280,70%,50%)]/20 bg-[hsl(280,70%,50%)]/5">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2 text-muted-foreground mb-2">
@@ -323,7 +323,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
 
       {/* ← Feature 4: Aportes */}
       {investment.ticker && (
-        <div className="space-y-3">
+        <div data-tour="stock-aportes" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-lg font-semibold">Aportes</h3>
             <StockAporteForm
@@ -392,7 +392,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       )}
 
       {/* Notes — Minha Tese */}
-      <Card>
+      <Card data-tour="stock-thesis">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
