@@ -11,7 +11,7 @@ export function DashboardSummary({ summary }: DashboardSummaryProps) {
   const isPositiveReturn = summary.totalNetReturn >= 0;
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+    <div data-tour="dashboard-summary" className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
       <Card className="bg-gradient-to-br from-primary/10 to-primary/5 min-w-0">
         <CardHeader className="pb-1 sm:pb-2 p-3 sm:p-6">
           <CardTitle className="text-xs sm:text-sm font-medium flex items-center gap-1 sm:gap-2 text-muted-foreground">
