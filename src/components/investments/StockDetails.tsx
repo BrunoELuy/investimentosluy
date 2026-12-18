@@ -356,24 +356,24 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
       {investment.ticker && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[hsl(280,70%,50%)]">
-              <Hash className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-2xl text-[hsl(280,70%,50%)]">
+              <Hash className="h-5 w-5 shrink-0" />
               Informações do Ativo
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">Código (Ticker)</p>
-                <p className="text-xl font-bold text-[hsl(280,70%,50%)]">{investment.ticker}</p>
+                <p className="text-lg sm:text-xl font-bold text-[hsl(280,70%,50%)]">{investment.ticker}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">Corretora</p>
-                <p className="text-xl font-semibold">{investment.institution}</p>
+                <p className="text-lg sm:text-xl font-semibold break-words">{investment.institution}</p>
               </div>
             </div>
             <Separator />
-            <div className="grid grid-cols-3 gap-4 text-center">
+            <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-3 sm:gap-4">
               <div className="min-w-0">
                 <p className="text-xl md:text-2xl font-bold text-[hsl(280,70%,50%)] truncate">{investment.quantity || 0}</p>
                 <p className="text-xs text-muted-foreground">Papéis</p>
