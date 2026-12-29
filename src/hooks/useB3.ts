@@ -16,6 +16,7 @@ import {
   saveLocalDividends,
   clearLocalDividendsByUser,
   setDividendsResetAt,
+  setReconcileCacheState,
   saveLocalInvestment,
   saveLocalInvestments,
   saveLocalDeposits,
@@ -344,6 +345,8 @@ export function useImportB3Movements() {
           const updatePayload = {
             quantity: stock.totalQuantity,
             initial_value: stock.totalInvested,
+            // a data do extrato define quem tem direito aos proventos (data-com)
+            start_date: stock.firstDate || existing.start_date,
             last_verified_at: now,
             verified_value: stock.totalQuantity,
             b3_source: 'MOVIMENTACAO',
@@ -565,6 +568,9 @@ export function useImportB3Movements() {
         }
       }
 
+      // Descarta o cálculo do dia: as transações importadas mudam os futuros proventos
+      await setReconcileCacheState(user.id, { date: '', signature: '' });
+
       return {
         createdCount,
         updatedCount,
@@ -578,6 +584,7 @@ export function useImportB3Movements() {
       queryClient.invalidateQueries({ queryKey: ['dividend-payments'] });
       queryClient.invalidateQueries({ queryKey: ['b3-imports'] });
       queryClient.invalidateQueries({ queryKey: ['stock-transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['future-dividends'] });
       toast({
         title: 'Importação concluída com sucesso!',
         description: `${data.createdCount} novos investimentos, ${data.updatedCount} atualizados, ${data.dividendsCount} proventos e ${data.stockTransactionsCount} transações de ações registradas.`,
