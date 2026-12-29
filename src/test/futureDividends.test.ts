@@ -42,6 +42,7 @@ import {
   buildHoldingLots,
   filterOrphanCandidates,
   mergeFutureDividends,
+  revalidateSnapshot,
   preserveOrphanDividendsOnStockDelete,
   type FutureDividend,
 } from '@/hooks/useFutureDividends';
@@ -413,6 +414,19 @@ describe('buildFutureDividendsForTicker', () => {
       ],
     );
     expect(result[0]).toMatchObject({ quantityOnDateCom: 150, totalAmount: 75 });
+  });
+});
+
+describe('revalidateSnapshot', () => {
+  it('descarta provento sem direito e mantém os de ações excluídas', () => {
+    const wrong = makeDividend({ id: 'wrong', ticker: 'TIMS3', dateCom: '2026-11-01' });
+    const deleted = makeDividend({ id: 'deleted', ticker: 'BBSE3' });
+    const result = revalidateSnapshot(
+      [wrong, deleted],
+      new Map(),
+      new Map([['TIMS3', [{ quantity: 240, startDate: '2026-11-05' }]]]),
+    );
+    expect(result.map((d) => d.id)).toEqual(['deleted']);
   });
 });
 
