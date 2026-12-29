@@ -323,6 +323,11 @@ export function consolidateMovements(movements: B3MovementRow[]): B3MovementsCon
     const qty = mov.quantity ?? 0;
     const val = mov.operationValue ?? ((mov.unitPrice ?? 0) * qty);
 
+    // firstDate = início da posição atual: recomeça se a ação foi zerada e recomprada
+    if (!isSale && qty > 0 && existingStock.totalQuantity === 0 && (isBuy || val > 0)) {
+      existingStock.firstDate = mov.date;
+    }
+
     if (isBuy) {
       existingStock.totalBoughtQty += qty;
       existingStock.totalQuantity += qty;

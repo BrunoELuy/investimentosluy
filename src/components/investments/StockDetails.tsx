@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   ArrowLeft,
@@ -182,7 +182,7 @@ export function StockDetails({ calculation, onBack, onEdit, onDelete }: StockDet
         <CardContent>
           <div className="flex items-start gap-1 text-muted-foreground">
             <Calendar className="h-4 w-4 mt-0.5 shrink-0" />
-            <span>Comprado em {format(new Date(investment.start_date), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
+            <span>Comprado em {format(parseISO(investment.start_date), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
           </div>
         </CardContent>
       </Card>

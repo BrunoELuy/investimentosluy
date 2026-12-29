@@ -186,6 +186,26 @@ export function buildFutureDividendsForTicker(
 }
 
 /**
+ * Recalcula proventos do snapshot local com a carteira atual, para que um provento sem
+ * direito salvo anteriormente não seja registrado como recebido no dia do pagamento.
+ * Tickers fora da carteira são mantidos (ação excluída depois da data-com).
+ */
+export function revalidateSnapshot(
+  snapshot: FutureDividend[],
+  txByTicker: Map<string, StockTransactionLite[]>,
+  positionsByTicker: Map<string, StockPosition[]>,
+): FutureDividend[] {
+  return snapshot.flatMap((event) => {
+    const positions = positionsByTicker.get(event.ticker);
+    if (!positions) return [event];
+    const lots = buildHoldingLots(positions, txByTicker.get(event.ticker) ?? []);
+    const qty = Math.max(0, calculateQuantityAtDate(lots, event.dateCom));
+    if (qty <= 0) return [];
+    return [{ ...event, quantityOnDateCom: qty, totalAmount: qty * event.valuePerShare }];
+  });
+}
+
+/**
  * Seleciona apenas proventos cuja Data-com já passou (`dateCom < today`),
  * separando os que ainda serão pagos (`futureOrphans`) dos já vencidos (`dueOrphans`).
  */
@@ -384,6 +404,9 @@ export function useFutureDividends() {
       console.log('Posições:', positionsSignature);
 
       const all: FutureDividend[] = [];
+      const txByTicker = new Map<string, StockTransactionLite[]>();
+      // todas as linhas do mesmo ticker (ex.: duas corretoras) entram na conta
+      const positionsByTicker = new Map<string, StockPosition[]>();
 
       if (tickers.length > 0) {
         const { data: fnData, error: fnError } = await supabase.functions.invoke(
@@ -415,15 +438,12 @@ export function useFutureDividends() {
           ticker: string;
         })[];
 
-        const txByTicker = new Map<string, StockTransactionLite[]>();
         for (const tx of transactions) {
           const key = tx.ticker.toUpperCase();
           if (!txByTicker.has(key)) txByTicker.set(key, []);
           txByTicker.get(key)!.push(tx);
         }
 
-        // todas as linhas do mesmo ticker (ex.: duas corretoras) entram na conta
-        const positionsByTicker = new Map<string, StockPosition[]>();
         for (const s of stocks) {
           const key = s.ticker!.toUpperCase();
           if (!positionsByTicker.has(key)) positionsByTicker.set(key, []);
@@ -442,7 +462,11 @@ export function useFutureDividends() {
       const orphanFutureDividends: FutureDividend[] = orphans.map(
         ({ user_id: _userId, ...rest }) => rest,
       );
-      const snapshotDueCandidates = snapshot.filter((s) => s.paymentDate <= today);
+      const snapshotDueCandidates = revalidateSnapshot(
+        snapshot.filter((s) => s.paymentDate <= today),
+        txByTicker,
+        positionsByTicker,
+      );
       const merged = mergeFutureDividends(
         all,
         mergeFutureDividends(orphanFutureDividends, snapshotDueCandidates),

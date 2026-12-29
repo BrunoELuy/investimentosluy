@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CalendarIcon, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -93,8 +93,8 @@ export function InvestmentForm({ investment, onSubmit, onCancel }: InvestmentFor
       initial_value: investment.initial_value,
       rate_type: investment.rate_type,
       rate_value: investment.rate_value,
-      start_date: new Date(investment.start_date),
-      end_date: new Date(investment.end_date),
+      start_date: parseISO(investment.start_date),
+      end_date: parseISO(investment.end_date),
       notes: investment.notes || '',
       ticker: investment.ticker || '',
       quantity: investment.quantity || undefined,
