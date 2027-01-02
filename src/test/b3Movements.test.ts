@@ -208,7 +208,8 @@ describe('B3 Movements Parser and Consolidation', () => {
     expect(bradescoCdb).toBeDefined();
     expect(bradescoCdb?.totalApplied).toBe(30000.0);
     expect(bradescoCdb?.totalRedeemed).toBe(304.02);
-    expect(bradescoCdb?.netInvested).toBe(29695.98);
+    // o resgate de 304,02 inclui juros: saíram 28.667 de 2.000.000 cotas = 286,67 de principal
+    expect(bradescoCdb?.netInvested).toBe(29713.33);
     expect(bradescoCdb?.isZeroBalance).toBe(false);
     expect(bradescoCdb?.deposits.length).toBe(1);
 

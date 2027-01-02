@@ -202,6 +202,13 @@ export async function saveLocalDeposits(deposits: InvestDeposit[]): Promise<void
   ]);
 }
 
+export async function deleteLocalDeposits(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const db = await getDb();
+  const tx = db.transaction('investment_deposits', 'readwrite');
+  await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
+}
+
 // ============ Dividend Payments ============
 export async function getLocalDividends(userId?: string): Promise<DividendPayment[]> {
   const db = await getDb();

@@ -18,13 +18,16 @@ export function B3FormatGuide() {
         </CardTitle>
         <CardDescription>
           Aceitamos os relatórios em Excel (.xlsx/.xls) ou CSV exportados no portal do Investidor B3, em
-          Extratos → Posição (ou Negociação). Envie o arquivo original, sem renomear colunas ou apagar linhas.
+          Extratos → Movimentação, Posição ou Negociação. Envie o arquivo original, sem renomear colunas ou apagar linhas.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Acesse investidor.b3.com.br e faça login.</li>
-          <li>Vá em Extratos e escolha "Posição" (Ações/BDRs ou Renda Fixa).</li>
+          <li>
+            Vá em Extratos e escolha "Movimentação" com todo o período (recomendado) ou "Posição" (Ações/BDRs ou Renda
+            Fixa).
+          </li>
           <li>Clique em Exportar → Excel e salve o arquivo.</li>
           <li>Envie o arquivo abaixo. Validamos as colunas antes de conciliar.</li>
         </ol>

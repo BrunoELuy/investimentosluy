@@ -20,8 +20,11 @@ import {
   saveLocalInvestment,
   saveLocalInvestments,
   saveLocalDeposits,
+  getLocalDeposits,
+  deleteLocalDeposits,
   isOnline,
 } from '@/lib/offlineDb';
+import { B3_DEPOSIT_NOTE } from '@/lib/b3Parser';
 
 export interface B3Import {
   id: string;
@@ -281,6 +284,94 @@ export function useRegisterB3Import() {
 }
 
 /**
+ * Troca os aportes de importações anteriores pelos do extrato atual, para que reimportar não
+ * some tudo de novo. Aportes cadastrados à mão são mantidos.
+ */
+async function replaceB3Deposits(
+  investmentId: string,
+  userId: string,
+  deposits: B3AggregatedFixedIncome['deposits'],
+  now: string,
+): Promise<void> {
+  const newDeposits = deposits.map(d => ({
+    id: crypto.randomUUID(),
+    investment_id: investmentId,
+    user_id: userId,
+    amount: d.amount,
+    deposit_date: d.deposit_date,
+    notes: d.notes || B3_DEPOSIT_NOTE,
+    created_at: now,
+    updated_at: now,
+  }));
+
+  if (isOnline()) {
+    const { data: previous, error: selectError } = await supabase
+      .from('investment_deposits')
+      .select('id')
+      .eq('investment_id', investmentId)
+      .like('notes', `${B3_DEPOSIT_NOTE}%`);
+    if (selectError) throw new Error(selectError.message);
+
+    // insere antes de apagar: se algo falhar no meio, nenhum aporte se perde
+    if (newDeposits.length > 0) {
+      const { error } = await supabase.from('investment_deposits').insert(newDeposits);
+      if (error) throw new Error(error.message);
+    }
+    const previousIds = (previous ?? []).map(d => d.id);
+    if (previousIds.length > 0) {
+      const { error } = await supabase.from('investment_deposits').delete().in('id', previousIds);
+      if (error) throw new Error(error.message);
+    }
+  }
+
+  const localPrevious = (await getLocalDeposits(investmentId)).filter(d =>
+    d.notes?.startsWith(B3_DEPOSIT_NOTE)
+  );
+  await deleteLocalDeposits(localPrevious.map(d => d.id));
+  await saveLocalDeposits(newDeposits);
+}
+
+/**
+ * Salva as transações do extrato e remove as de importações anteriores que não constam mais
+ * nele (ex.: empréstimos de ações que eram lidos como compra). Só mexe nos tickers e no
+ * período do extrato, e nunca nos aportes cadastrados à mão.
+ */
+async function syncB3StockTransactions(
+  rows: StockTransactionRow[],
+  userId: string,
+  period: { start: string; end: string },
+): Promise<void> {
+  // O id descreve a transação por inteiro, então a que já existe não precisa ser atualizada
+  // (a tabela não tem permissão de UPDATE, e sem ignoreDuplicates o lote inteiro é recusado)
+  const { error } = await supabase
+    .from('stock_transactions')
+    .upsert(rows, { onConflict: 'user_id,id', ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+
+  const { data: saved, error: selectError } = await supabase
+    .from('stock_transactions')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('source', 'B3_IMPORT')
+    .in('ticker', [...new Set(rows.map(r => r.ticker))])
+    .gte('date', period.start)
+    .lte('date', period.end);
+  if (selectError) throw new Error(selectError.message);
+
+  const currentIds = new Set(rows.map(r => r.id));
+  const staleIds = (saved ?? []).map(r => r.id).filter(id => !currentIds.has(id));
+  // em blocos, porque os ids vão na URL
+  for (let i = 0; i < staleIds.length; i += 50) {
+    const { error: deleteError } = await supabase
+      .from('stock_transactions')
+      .delete()
+      .eq('user_id', userId)
+      .in('id', staleIds.slice(i, i + 50));
+    if (deleteError) throw new Error(deleteError.message);
+  }
+}
+
+/**
  * Importa o extrato de movimentações B3:
  * - Ações ativas: cria/atualiza posições + persiste transações individuais.
  * - Renda fixa ativa: cria/atualiza posições + aportes.
@@ -387,49 +478,24 @@ export function useImportB3Movements() {
           createdCount++;
         }
 
-        // 3.1 Persiste transações individuais (para cálculo na Data Com)
-        // Normaliza acentos: "Liquidação" → "liquidacao"
-        const normalizeText = (s: string) =>
-          (s ?? '')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase();
-
-        const tickerMovements = stock.movements.filter(m => {
-          const norm = normalizeText(m.movementType);
-          return (
-            norm.includes('liquidacao') ||
-            norm.includes('compra') ||
-            norm.includes('venda')
-          );
-        });
-
-        console.log(
-          `[useImportB3Movements] ${stock.ticker}: ${stock.movements.length} movimentos no total, ${tickerMovements.length} elegíveis para transação`
-        );
-
-        for (const m of tickerMovements) {
-          const norm = normalizeText(m.movementType);
-          const entryExit = normalizeText(m.entryExit ?? 'Credito');
-          const isSale =
-            entryExit === 'debito' &&
-            (norm.includes('liquidacao') || norm.includes('venda'));
-          const isBuy =
-            entryExit === 'credito' &&
-            (norm.includes('liquidacao') || norm.includes('compra'));
-
-          if (!isBuy && !isSale) continue;
-          if (!m.quantity || m.quantity <= 0) continue;
+        // 3.1 Persiste as compras e vendas (para cálculo na Data Com)
+        const idCount = new Map<string, number>();
+        for (const t of stock.trades) {
+          const isBuy = t.operation === 'BUY';
+          const baseId = `${user.id}-${stock.ticker}-${t.date}-${isBuy ? 'B' : 'S'}-${t.quantity}-${t.unitPrice ?? 0}`;
+          // duas operações idênticas no mesmo dia são transações diferentes
+          const repeat = (idCount.get(baseId) ?? 0) + 1;
+          idCount.set(baseId, repeat);
 
           allStockTransactionRows.push({
-            id: `${user.id}-${stock.ticker}-${m.date}-${isBuy ? 'B' : 'S'}-${m.quantity}-${m.unitPrice ?? 0}`,
+            id: repeat > 1 ? `${baseId}-${repeat}` : baseId,
             user_id: user.id,
             ticker: stock.ticker.toUpperCase(),
-            date: m.date,
-            operation: isBuy ? 'BUY' : 'SELL',
-            quantity: m.quantity,
-            unit_price: m.unitPrice ?? null,
-            total_value: m.operationValue ?? null,
+            date: t.date,
+            operation: t.operation,
+            quantity: t.quantity,
+            unit_price: t.unitPrice ?? null,
+            total_value: t.inferred ? null : t.value,
             source: 'B3_IMPORT',
             created_at: now,
           });
@@ -437,17 +503,15 @@ export function useImportB3Movements() {
       }
 
       // 3.2 Envia todas as transações de uma só vez ao Supabase
+      let savedTransactionsCount = 0;
       if (isOnline() && allStockTransactionRows.length > 0) {
         try {
-          const { error } = await supabase
-            .from('stock_transactions')
-            .upsert(allStockTransactionRows, { onConflict: 'user_id,id' });
-          if (error) {
-            console.warn(
-              '[useImportB3Movements] Erro ao salvar transações de ações:',
-              error.message
-            );
-          }
+          const dates = stocks.flatMap(s => s.movements.map(m => m.date)).sort();
+          await syncB3StockTransactions(allStockTransactionRows, user.id, {
+            start: dates[0],
+            end: dates[dates.length - 1],
+          });
+          savedTransactionsCount = allStockTransactionRows.length;
         } catch (err) {
           console.warn('[useImportB3Movements] Falha ao sincronizar transações:', err);
         }
@@ -468,7 +532,8 @@ export function useImportB3Movements() {
 
         if (existing) {
           const updatePayload = {
-            initial_value: fi.netInvested,
+            initial_value: fi.initialAmount,
+            start_date: fi.startDate,
             last_verified_at: now,
             verified_value: fi.netInvested,
             b3_source: 'MOVIMENTACAO',
@@ -479,36 +544,17 @@ export function useImportB3Movements() {
           }
           await saveLocalInvestment({ ...existing, ...updatePayload });
 
-          if (fi.deposits.length > 0) {
-            const newDeposits = fi.deposits.map(d => ({
-              id: crypto.randomUUID(),
-              investment_id: existing.id,
-              user_id: user.id,
-              amount: d.amount,
-              deposit_date: d.deposit_date,
-              notes: d.notes || 'Aporte B3',
-              created_at: now,
-              updated_at: now,
-            }));
-            if (isOnline()) {
-              await supabase.from('investment_deposits').insert(newDeposits);
-            }
-            await saveLocalDeposits(newDeposits);
-          }
+          await replaceB3Deposits(existing.id, user.id, fi.deposits, now);
           updatedCount++;
         } else {
           const newId = crypto.randomUUID();
-          const baseInitial = fi.deposits.length > 0
-            ? Math.max(0, fi.netInvested - fi.deposits.reduce((sum, d) => sum + d.amount, 0)) || fi.netInvested
-            : fi.netInvested;
-
           const newInvestment = {
             id: newId,
             user_id: user.id,
             type: fi.type as InvestmentType,
             name: fi.name,
             institution: fi.institution,
-            initial_value: baseInitial,
+            initial_value: fi.initialAmount,
             rate_type: fi.rateType,
             rate_value: fi.rateValue,
             start_date: fi.startDate || today,
@@ -526,22 +572,7 @@ export function useImportB3Movements() {
           }
           await saveLocalInvestment(newInvestment);
 
-          if (fi.deposits.length > 0) {
-            const newDeposits = fi.deposits.map(d => ({
-              id: crypto.randomUUID(),
-              investment_id: newId,
-              user_id: user.id,
-              amount: d.amount,
-              deposit_date: d.deposit_date,
-              notes: d.notes || 'Aporte B3',
-              created_at: now,
-              updated_at: now,
-            }));
-            if (isOnline()) {
-              await supabase.from('investment_deposits').insert(newDeposits);
-            }
-            await saveLocalDeposits(newDeposits);
-          }
+          await replaceB3Deposits(newId, user.id, fi.deposits, now);
           createdCount++;
         }
       }
@@ -560,7 +591,7 @@ export function useImportB3Movements() {
               updatedCount,
               dividendsCount: dividends.length,
               totalDividends: dividends.reduce((s, d) => s + d.totalAmount, 0),
-              stockTransactionsCount: allStockTransactionRows.length,
+              stockTransactionsCount: savedTransactionsCount,
             } as never,
           });
         } catch {
@@ -575,12 +606,13 @@ export function useImportB3Movements() {
         createdCount,
         updatedCount,
         dividendsCount: dividends.length,
-        stockTransactionsCount: allStockTransactionRows.length,
+        stockTransactionsCount: savedTransactionsCount,
       };
     },
     onSuccess: data => {
       queryClient.invalidateQueries({ queryKey: ['investments'] });
       queryClient.invalidateQueries({ queryKey: ['all-deposits'] });
+      queryClient.invalidateQueries({ queryKey: ['deposits'] });
       queryClient.invalidateQueries({ queryKey: ['dividend-payments'] });
       queryClient.invalidateQueries({ queryKey: ['b3-imports'] });
       queryClient.invalidateQueries({ queryKey: ['stock-transactions'] });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   TrendingUp,
   Landmark,
@@ -63,6 +64,13 @@ export function B3MovementsPreview({
 
   const activeStocks = consolidation.stocks.filter(s => !s.isZeroBalance);
   const zeroStocks = consolidation.stocks.filter(s => s.isZeroBalance);
+
+  const unmatchedRedemptions = consolidation.fixedIncome.flatMap(fi =>
+    fi.unmatchedRedemptions.map(r => ({ ...r, institution: fi.institution }))
+  );
+  const inferredSales = consolidation.stocks.flatMap(s =>
+    s.trades.filter(t => t.inferred).map(t => ({ ...t, ticker: s.ticker }))
+  );
 
   const handleRateTypeChange = (key: string, rateType: RateType) => {
     setFixedIncomeState(prev =>
@@ -227,6 +235,29 @@ export function B3MovementsPreview({
             </AlertDescription>
           </Alert>
 
+          {unmatchedRedemptions.length > 0 && (
+            <Alert className="bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertTitle className="text-amber-900 dark:text-amber-300 font-semibold">
+                Faltam aplicações neste extrato
+              </AlertTitle>
+              <AlertDescription className="text-amber-800 dark:text-amber-400 text-xs sm:text-sm space-y-1">
+                <p>
+                  A B3 listou resgates destes títulos, mas não a aplicação. Se ainda houver saldo neles, o valor
+                  importado ficará menor que o real. Confira em Extratos → Posição e adicione a diferença como aporte.
+                </p>
+                <ul className="list-disc pl-4">
+                  {unmatchedRedemptions.map((r, idx) => (
+                    <li key={idx}>
+                      {r.code || 'Título sem código'} ({r.institution}): resgate de {formatCurrency(r.amount)} em{' '}
+                      {formatDate(r.date)}
+                    </li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
+
           {activeFixedIncome.length === 0 ? (
             <Card className="p-8 text-center text-muted-foreground">
               Nenhuma posição de CDB ou LCA com saldo em aberto encontrada no extrato.
@@ -377,6 +408,20 @@ export function B3MovementsPreview({
 
         {/* TAB 2: STOCKS */}
         <TabsContent value="stocks" className="space-y-4">
+          {inferredSales.length > 0 && (
+            <Alert className="bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertTitle className="text-amber-900 dark:text-amber-300 font-semibold">
+                Confira estas vendas
+              </AlertTitle>
+              <AlertDescription className="text-amber-800 dark:text-amber-400 text-xs sm:text-sm">
+                O empréstimo destas ações terminou e elas não voltaram para a carteira, então foram consideradas
+                vendidas:{' '}
+                {inferredSales.map(t => `${t.quantity} ${t.ticker} (${formatDate(t.date)})`).join(', ')}.
+              </AlertDescription>
+            </Alert>
+          )}
+
           {activeStocks.length === 0 ? (
             <Card className="p-8 text-center text-muted-foreground">
               Nenhuma ação com saldo em carteira encontrada.
@@ -410,6 +455,11 @@ export function B3MovementsPreview({
                         <div className="text-right">
                           <p className="text-xs text-muted-foreground">Quantidade Líquida</p>
                           <p className="text-lg font-bold">{stock.totalQuantity.toLocaleString('pt-BR')}</p>
+                          {stock.lentQuantity > 0 && (
+                            <p className="text-xs text-muted-foreground">
+                              {stock.lentQuantity.toLocaleString('pt-BR')} emprestadas
+                            </p>
+                          )}
                         </div>
                       </div>
                     </CardHeader>

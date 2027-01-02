@@ -51,6 +51,17 @@ export interface DividendPayment {
   created_at?: string;
 }
 
+/** Compra ou venda de fato, já sem as entradas e saídas de empréstimo (aluguel) de ações */
+export interface B3StockTrade {
+  date: string; // YYYY-MM-DD
+  operation: 'BUY' | 'SELL';
+  quantity: number;
+  unitPrice?: number;
+  value: number;
+  /** venda deduzida: o empréstimo terminou e as ações não voltaram para a carteira */
+  inferred?: boolean;
+}
+
 export interface B3AggregatedStock {
   ticker: string;
   productName: string;
@@ -64,6 +75,9 @@ export interface B3AggregatedStock {
   totalBoughtQty: number;
   totalSoldQty: number;
   operationsCount: number;
+  /** ações emprestadas (alugadas) no fim do extrato; continuam suas e entram em totalQuantity */
+  lentQuantity: number;
+  trades: B3StockTrade[];
   existingInvestmentId?: string;
   movements: B3MovementRow[];
 }
@@ -81,7 +95,12 @@ export interface B3AggregatedFixedIncome {
   name: string;
   totalApplied: number;
   totalRedeemed: number;
+  /** principal ainda aplicado (sem juros) */
   netInvested: number;
+  /** parte de netInvested da aplicação mais antiga; o restante está em deposits */
+  initialAmount: number;
+  /** resgates de títulos cuja aplicação não aparece no extrato */
+  unmatchedRedemptions: Array<{ code: string; date: string; amount: number }>;
   isZeroBalance: boolean;
   startDate: string;
   endDate: string;
